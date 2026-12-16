@@ -107,6 +107,12 @@ nav .navcta:hover{background:#ff7350}
 .card .hard{border-left:3px solid var(--acc);padding-left:12px;color:var(--soft)}
 .card .hard b{color:var(--ink)}
 .status{font-size:14px;color:var(--soft)}
+/* project video */
+.card .txt{display:flex;flex-direction:column;gap:12px}
+.clip{margin:0;max-width:260px}
+.clip video{display:block;width:100%;height:auto;aspect-ratio:478/850;border-radius:10px;background:#0b1420;object-fit:cover}
+.clip figcaption{font-size:13px;line-height:1.45;color:var(--soft);margin-top:8px}
+@media(min-width:1100px),(min-width:520px) and (max-width:760px){.card.has-vid{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,210px);gap:22px;align-items:start}.clip{max-width:none}}
 
 /* next builds band */
 .deep{background:var(--deep);color:var(--on-deep)}
@@ -306,15 +312,16 @@ footer small{display:block;color:var(--soft);margin-top:18px;width:100%}
 
 <script>{
 const built=[
+ {t:"Robotic pick-and-place cells",m:["ABB IRB120","RobotStudio","RAPID","Team of 2"],
+  d:"Four conveyor stations with a suction cup and a gripper. Sensors and the robot talk through I/O handshakes; in the last station each box arrives at a random angle, read as an analog signal and compensated by rotating the tool.",
+  h:"Finding out why a cell stopped: a configuration error (50027) caused by joint moves, fixed with linear moves, and a line sensor that had drifted out of place.",s:"Built · suction cell run on the real robot",
+  v:{src:"irb120-suction.mp4",poster:"irb120-suction.jpg",cap:"The suction station on the real IRB120 in the lab: the conveyor brings each disc to the sensor, and the robot picks it up and stacks it in the holder."}},
  {t:"Greenhouse monitoring & control system",m:["Embedded C","ARM Cortex-M3","Keil µVision","UART"],
   d:"Reads temperature (LM35) and water level through the ADC, opens a servo roof with hysteresis, drives a 4-wire fan at 25 kHz PWM with its speed measured from the tachometer, and sounds a DAC alarm. Set-points arrive over UART through a validated command parser; status goes out every second.",
   h:"Making every reading physically believable: a tachometer period has to give a plausible rpm, and the ADC scaling has to match the sensor’s 10 mV/°C.",s:"Built · running on the lab board"},
  {t:"Mobile robot with encoder odometry",m:["Embedded C","LPC1768","Keil µVision","Bluetooth"],
   d:"Differential-drive robot on the same Mini-DK2 board: two DC motors through an L298N H-bridge, PWM for speed and GPIO for direction. A command string sent over Bluetooth sets the speed, distances and 90° turns, and the START button runs the list. Timers 2 and 3 count the wheel encoder pulses in hardware and stop each move by interrupt on the target count. The battery is read through a voltage divider into the ADC, and the DAC drives a speaker alarm.",
   h:"The real robot did not match the theory: with equal PWM it drifted off a straight line, and inertia carried it past each target. Fixed with per-wheel balance factors, active braking and a pause between moves; motor noise on the battery reading was smoothed with a 50-sample moving average.",s:"Built · team project, Digital Electronic Systems 2025/26"},
- {t:"Robotic pick-and-place cells",m:["ABB IRB120","RobotStudio","RAPID","Team of 2"],
-  d:"Four conveyor stations with a suction cup and a gripper. Sensors and the robot talk through I/O handshakes; in the last station each box arrives at a random angle, read as an analog signal and compensated by rotating the tool.",
-  h:"Finding out why a cell stopped: a configuration error (50027) caused by joint moves, fixed with linear moves, and a line sensor that had drifted out of place.",s:"Built · suction cell run on the real robot"},
  {t:"ferrite-scan – firmware SBOM & vulnerability scanner",m:["Python","CycloneDX 1.5","CVE data","666 tests"],
   d:"Inventories the third-party components inside an embedded firmware source tree and outputs a CycloneDX SBOM, matching each component against known vulnerabilities. No external dependencies.",
   h:"A component with 11 known CVEs was reported as “checked and clean”: the identifier it matched on and the version it read referred to different things. The output looked fine and was wrong.",s:"Built · documented in a written audit report"},
@@ -354,7 +361,14 @@ const tl=[
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const chips=m=>`<div class="meta">${m.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`;
-document.getElementById("built").innerHTML=built.map(p=>`<article class="card"><h3>${esc(p.t)}</h3>${chips(p.m)}<p>${esc(p.d)}</p><p class="hard"><b>The hard part:</b> ${esc(p.h)}</p><div class="status">${esc(p.s)}</div></article>`).join("");
+const body=p=>`<h3>${esc(p.t)}</h3>${chips(p.m)}<p>${esc(p.d)}</p><p class="hard"><b>The hard part:</b> ${esc(p.h)}</p><div class="status">${esc(p.s)}</div>`;
+const clip=v=>`<figure class="clip"><video src="${v.src}" poster="${v.poster}" width="478" height="850" muted loop playsinline controls preload="none" aria-label="${esc(v.cap)}"></video><figcaption>${esc(v.cap)}</figcaption></figure>`;
+document.getElementById("built").innerHTML=built.map(p=>p.v?`<article class="card has-vid"><div class="txt">${body(p)}</div>${clip(p.v)}</article>`:`<article class="card">${body(p)}</article>`).join("");
+// project videos play muted while on screen; a video the visitor pauses stays paused. Nothing plays with "reduce motion" on.
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&"IntersectionObserver" in window){
+  const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){if(!v._held)v.play().catch(()=>{})}else if(!v.paused){v._auto=1;v.pause()}}),{threshold:.5});
+  document.querySelectorAll(".clip video").forEach(v=>{v.addEventListener("pause",()=>{if(!v._auto)v._held=1;v._auto=0});v.addEventListener("play",()=>{v._held=0});io.observe(v)});
+}
 document.getElementById("planned").innerHTML=planned.map(p=>`<article class="card"><span class="pill">Planned</span><h3>${esc(p.t)}</h3>${chips(p.m)}<p>${esc(p.d)}</p><p class="hard">${p.h}</p><div class="plan">Planned window</div><div class="track"><i style="left:${p.a}%;width:${p.w}%"></i></div></article>`).join("");
 const t0=new Date(2022,0,1).getTime(),t1=new Date(2028,0,1).getTime();
 const pos=s=>{const[y,m]=s.split("-").map(Number);return (new Date(y,m-1,1).getTime()-t0)/(t1-t0)*100};
