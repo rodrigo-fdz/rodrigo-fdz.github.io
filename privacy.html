@@ -5,41 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy &amp; legal notice · Rodrigo Fernández Coleto</title>
 <meta name="description" content="Who runs this portfolio, what it collects (nothing: no cookies, no analytics, no forms) and which services receive your IP address when the page loads.">
-<meta name="theme-color" content="#E8E6E1">
+<meta name="theme-color" content="#0A0A0A">
 <link rel="canonical" href="https://rodrigo-fdz.github.io/privacy.html">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light;--bg:#E8E6E1;--ink:#16181B;--soft:#55595F;--line:#C9C6BF;--acc:#FF4F1F}
-*{box-sizing:border-box}
-html{background:var(--bg);scrollbar-color:var(--soft) var(--bg)}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.65 Archivo,"Segoe UI",Arial,sans-serif}
-::selection{background:var(--ink);color:var(--bg)}
-a{color:var(--ink);text-underline-offset:.18em;text-decoration-thickness:1.5px}
-:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-nav{border-bottom:1px solid var(--line);padding:0 max(4vw,16px);height:64px;display:flex;align-items:center}
-nav a{font-stretch:125%;font-weight:800;font-size:15px;letter-spacing:-.01em;text-decoration:none}
-main{max-width:760px;margin:0 auto;padding:clamp(32px,6vw,64px) max(4vw,16px)}
-h1{font-stretch:125%;font-weight:800;font-size:clamp(30px,4.4vw,44px);line-height:1.1;letter-spacing:-.01em;margin:0 0 8px}
-h2{font-stretch:112%;font-weight:700;font-size:20px;margin:36px 0 8px}
-p,li{color:var(--soft)}
-p{margin:0 0 12px;max-width:70ch}
-ul{padding-left:20px;margin:0 0 12px}
-li{margin-bottom:8px}
-b{color:var(--ink)}
-.back{display:inline-flex;align-items:center;min-height:44px;margin-top:40px;padding:0 20px;border-radius:6px;font-weight:700;font-size:15px;text-decoration:none;border:1.5px solid var(--ink)}
-.back:hover{background:var(--ink);color:var(--bg)}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" rel="stylesheet">
+<script>if(matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("rm")</script>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<nav><a href="./">Rodrigo Fernández Coleto</a></nav>
-<main>
+<canvas class="sub-bg" id="sig" aria-hidden="true"></canvas>
+<nav class="nav simple" aria-label="Main">
+  <a class="logo" href="./" aria-label="Rodrigo Fernández Coleto, home">RF</a>
+  <span class="sep" aria-hidden="true"></span>
+  <a class="lnk" href="./">Home</a>
+</nav>
+<main class="page">
   <h1>Privacy &amp; legal notice</h1>
-  <p>Last updated 16 December 2026.</p>
+  <p style="margin-top:12px">Last updated 16 December 2026.</p>
 
   <h2>Who runs this site</h2>
   <p>This is the personal, non-commercial portfolio of Rodrigo Fernández Coleto, an engineering student in Madrid, Spain. It sells nothing and offers no services. Contact: <a href="https://www.linkedin.com/in/rodrigo-fern%C3%A1ndez-coleto-b8820b282/" data-u="rodrigofernandezcoleto" data-d="gmail.com">by email</a>.</p>
@@ -64,8 +50,8 @@ b{color:var(--ink)}
   <h2>Content</h2>
   <p>Text, illustrations and the 3D models are my own work. You are welcome to quote project descriptions with a link back to this page.</p>
 
-  <a class="back" href="./">← Back to the portfolio</a>
+  <a class="btn btn-line ringh" href="./">← Back to the portfolio</a>
 </main>
-<script>document.querySelectorAll("[data-u]").forEach(a=>{const e=a.dataset.u+"@"+a.dataset.d;a.href="mailto:"+e;a.textContent=e})</script>
+<script type="module" src="sub.js"></script>
 </body>
 </html>

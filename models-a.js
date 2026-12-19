@@ -21,14 +21,14 @@ function makeKit(THREE) {
     reg.mats.push(m); M[name] = m; return m;
   };
   std("white", "#EEF0EE", { roughness: 0.35 });
-  std("graphite", "#2B2E33", { roughness: 0.5, metalness: 0.3 });
+  std("graphite", "#3A3E45", { roughness: 0.5, metalness: 0.3 });
   std("steel", "#A7ADB4", { roughness: 0.3, metalness: 0.9 });
   std("orange", "#FF4F1F", { roughness: 0.45 });
   std("pcb", "#1F5B4A", { roughness: 0.6 });
   std("gold", "#C9A25A", { roughness: 0.4, metalness: 0.8 });
   std("pcbRed", "#B3261E", { roughness: 0.6 });
-  std("heat", "#1A1C1F", { roughness: 0.55, metalness: 0.5 });
-  std("tire", "#1A1C1F", { roughness: 0.85 });
+  std("heat", "#2A2D32", { roughness: 0.55, metalness: 0.5 });
+  std("tire", "#2A2D32", { roughness: 0.85 });
   std("chip", "#16181B", { roughness: 0.4 });
   std("leaf", "#4E8F5A", { roughness: 0.6, flatShading: true });
   std("alu", "#C3C8CD", { roughness: 0.28, metalness: 0.8 });
@@ -292,7 +292,7 @@ export function buildCell(THREE) {
     for (const s of [-1, 1]) b.add(cyl(0.035, 0.03, 20), M.graphite, [x, BT - 0.06, CZ + s * (BW / 2 + 0.01)], [PI / 2, 0, 0]);
     b.build(g);
   }
-  const beltTex = K.canvasTexture(64, 32, (g, w, h) => { g.fillStyle = "#2B2E33"; g.fillRect(0, 0, w, h); g.fillStyle = "#3A3E44"; g.fillRect(0, 0, 14, h); });
+  const beltTex = K.canvasTexture(64, 32, (g, w, h) => { g.fillStyle = "#3A3E45"; g.fillRect(0, 0, w, h); g.fillStyle = "#4A4F57"; g.fillRect(0, 0, 14, h); });
   beltTex.wrapS = THREE.RepeatWrapping; beltTex.repeat.set(L / 0.25, 1);
   const beltMat = new THREE.MeshStandardMaterial({ map: beltTex, roughness: 0.9, metalness: 0 }); K.reg.mats.push(beltMat);
   {
@@ -349,7 +349,7 @@ export function buildCell(THREE) {
   // Aro y tapas de las juntas en grafito; solo la junta que más se mueve en cada momento se pone naranja (ver apply)
   const jcol = [0, 1, 2, 3].map(() => { const m = M.graphite.clone(); K.reg.mats.push(m); return m; });
   const jw = [0, 0, 0, 0]; let jPrevT = 0;
-  const cGraf = new THREE.Color("#2B2E33"), cAcc = new THREE.Color("#FF4F1F");
+  const cGraf = new THREE.Color("#3A3E45"), cAcc = new THREE.Color("#FF4F1F");
   const j1 = mkPart([0, 0.35, 0], 0.2, robot, [0, 0.44, 0]);
   {
     const b = new Bag();
@@ -418,7 +418,7 @@ export function buildCell(THREE) {
   const hole = new THREE.Path(); hole.absarc(0, 0, 0.04, 0, PI * 2, true); shape.holes.push(hole);
   const discGeo = new THREE.ExtrudeGeometry(shape, { depth: DH - 0.012, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 2, curveSegments: 28 });
   discGeo.rotateX(-PI / 2); discGeo.translate(0, 0.006 - DH / 2, 0); K.reg.geos.push(discGeo);
-  const discMat = new THREE.MeshStandardMaterial({ color: "#2B2E33", roughness: 0.35, metalness: 0.3 }); K.reg.mats.push(discMat);
+  const discMat = new THREE.MeshStandardMaterial({ color: "#3A3E45", roughness: 0.35, metalness: 0.3 }); K.reg.mats.push(discMat);
   const pool = [];
   for (let i = 0; i < 16; i++) {
     const m = new THREE.Mesh(discGeo, discMat); m.castShadow = true; m.receiveShadow = true; m.visible = false; root.add(m); pool.push(m);

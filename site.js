@@ -1,131 +1,49 @@
-/* Portfolio: contacto, pausa de movimiento, película, tramos de texto y escenas 3D.
-   El texto y el contacto no esperan a three.js: las escenas se cargan después del evento load. */
+/* Portfolio v3: motor 3D de las tarjetas de proyecto.
+   Un solo renderer pinta cada escenario visible con scissor. El resto de la interfaz está en ui.js;
+   aquí no se espera a nada: las escenas se cargan después del evento load. */
 
 const root = document.documentElement;
 const $ = (s, c = document) => c.querySelector(s);
 const $$ = (s, c = document) => [...c.querySelectorAll(s)];
 const PI = Math.PI, DEG = PI / 180;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-const easeOutExpo = (t) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
-const reduced = root.classList.contains("rm");
 const no3d = () => root.classList.contains("no3d");
-// «compact» = móvil o tableta: modelos montados, sin despiece por scroll y con el motor más ligero.
-// La clase la pone el script de la cabecera de index.html; aquí solo se reevalúa al redimensionar.
+// «compact» = móvil o tableta: motor más ligero (la clase la pone el script de la cabecera de index.html)
 const compactQuery = () => matchMedia("(max-width: 999px)").matches || matchMedia("(pointer: coarse)").matches;
 const compact = () => root.classList.contains("compact");
 addEventListener("resize", () => root.classList.toggle("compact", compactQuery()));
 
-// El correo y el teléfono se montan aquí para que los bots que buscan direcciones no los vean en el HTML
-$$("[data-u]").forEach((a) => {
-  const e = a.dataset.u + "@" + a.dataset.d;
-  a.href = "mailto:" + e;
-  if (a.hasAttribute("data-show")) a.textContent = e;
-});
-$$("[data-p]").forEach((a) => {
-  const p = a.dataset.p.replace("|", " ");
-  a.href = "tel:" + p.replace(/\s/g, "");
-  a.textContent = p;
-});
-
-/* ---------- Estado de movimiento, película y bucle ---------- */
-let paused = reduced;   // con movimiento reducido todo arranca parado
+/* ---------- Estado de movimiento y bucle ---------- */
+let paused = root.dataset.motion === "paused";   // la pausa la gestiona ui.js
 let simT = 0;           // tiempo de simulación de los modelos (no avanza en pausa)
 let last = performance.now();
+let keepUntil = 0;      // sigue pintando un rato tras una entrada, aunque esté en pausa
 let raf = 0;
 let engine = null;
 
-const bar = $(".bar"), hero = $(".hero"), motionBtn = $("#motion");
-
-// El hero (otro módulo, con su propio renderer) es independiente del motor de los proyectos.
-// Si hero.js falla o no existe, el texto del hero se queda visible.
-import("./hero.js")
-  .then((m) => m.mountHero(hero))
-  .catch(() => {
-    // Sin hero.js: se quita el cargador y se deja el texto a la vista, por debajo de la barra
-    $(".hero-loader", hero)?.remove();
-    hero.style.paddingTop = "88px";
-    hero.setAttribute("data-phase", "ready");
-  });
-
-function applyMotion() {
-  const label = paused ? "Play motion" : "Pause motion";
-  motionBtn.classList.toggle("is-paused", paused);
-  motionBtn.setAttribute("aria-label", label);
-  $("span", motionBtn).textContent = label;
-  document.documentElement.dataset.motion = paused ? "paused" : "playing";
-  document.dispatchEvent(new CustomEvent("motionchange", { detail: { paused } }));
-  wake();
-}
-motionBtn.addEventListener("click", () => { paused = !paused; applyMotion(); });
+document.addEventListener("motionchange", (e) => { paused = e.detail.paused; wake(); });
+document.addEventListener("revealed", () => { keepUntil = performance.now() + 1300; wake(); });
 document.addEventListener("visibilitychange", wake);
-
 function wake() { if (!raf) raf = requestAnimationFrame(frame); }
 addEventListener("scroll", wake, { passive: true });
 addEventListener("resize", wake);
-
-/* ---------- Secciones de lanzamiento: tramos de texto según el progreso ---------- */
-const launches = $$(".launch").map((el) => ({
-  el, pin: $(".pin", el), stage: $(".stage", el), key: el.dataset.model,
-  beats: $$("[data-at]", el), clip: $(".clip", el), p: 0, clipOn: false, inView: false,
-}));
-const scrubOn = () => !reduced && !no3d() && !compact();
-
-for (const s of launches) {
-  if (!s.clip) continue;
-  const v = $("video", s.clip);
-  s.v = v;
-  v.addEventListener("pause", () => { if (!v._auto) v._held = true; v._auto = false; });
-  v.addEventListener("play", () => { v._held = false; });
-  new IntersectionObserver(([e]) => { s.inView = e.isIntersecting; syncClip(s); }, { threshold: 0.5 }).observe(v);
-}
-// El vídeo real corre en silencio mientras se ve; si el visitante lo pausa, se queda pausado
-function syncClip(s) {
-  if (!s.v) return;
-  const want = !reduced && s.inView && (s.clipOn || !scrubOn());
-  if (want) { if (!s.v._held && s.v.paused) s.v.play().catch(() => {}); }
-  else if (!s.v.paused) { s.v._auto = true; s.v.pause(); }
-}
-
-function updateText() {
-  // En móvil la barra se rellena en cuanto se baja un poco (el robot de puntos cruzaría el nombre)
-  bar.classList.toggle("solid", scrollY > (innerWidth <= 560 ? 8 : hero.offsetHeight - 64));
-  if (!scrubOn()) return;
-  const vh = innerHeight;
-  for (const s of launches) {
-    const r = s.el.getBoundingClientRect();
-    s.p = clamp(-r.top / Math.max(1, r.height - s.pin.offsetHeight));
-    const entering = r.top < vh * 0.45;
-    for (const b of s.beats) {
-      // en móvil los tramos entran antes (progreso más corto) para no dejar huecos en blanco
-      const at = parseFloat(b.dataset.at) * (innerWidth <= 999 ? 0.6 : 1);
-      const on = at === 0 ? entering : s.p >= at;
-      if (b._on === on) continue;
-      b._on = on;
-      b.classList.toggle("on", on);
-      if (b === s.clip) { s.clipOn = on; syncClip(s); }
-    }
-  }
-}
 
 function frame(now) {
   raf = 0;
   const dt = clamp((now - last) / 1000, 0, 0.05);
   last = now;
   if (!paused) simT += dt;
-  updateText();
   if (engine && engine.render(now, dt)) wake();
 }
 
 /* ---------- Motor 3D ---------- */
-const STATES = 9;      // estados de montaje muestreados para el encuadre
+const STATES = 9;      // estados de montaje (aquí solo se usa el montado del todo)
 const SM = compact() ? 512 : 2048;   // mapa de sombras
 
 function fail(e) {
-  console.warn("3D no disponible, se muestra solo el texto.", e);
+  console.warn("3D no disponible, se muestran solo las tarjetas.", e);
   root.classList.add("no3d");
   engine = null;
-  wake();
 }
 
 async function boot3d() {
@@ -142,7 +60,12 @@ async function boot3d() {
 }
 
 function createEngine(THREE, RoomEnvironment, BUILDERS, loadCncAssets) {
-  const canvas = $("#gl");
+  // El lienzo fijo va por encima de las tarjetas (z-index 2) y solo pinta dentro de cada escenario
+  const canvas = document.createElement("canvas");
+  canvas.id = "gl";
+  canvas.setAttribute("aria-hidden", "true");
+  canvas.style.cssText = "position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;display:block";
+  document.body.appendChild(canvas);
   const light = compact();   // en móvil: sin antialias, píxeles a 1,5 como mucho y sombra sencilla
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !light, alpha: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(devicePixelRatio, light ? 1.5 : 1.75));
@@ -150,6 +73,7 @@ function createEngine(THREE, RoomEnvironment, BUILDERS, loadCncAssets) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true;
+  renderer.shadowMap.autoUpdate = !light;   // en móvil se actualiza a mano en render()
   renderer.shadowMap.type = light ? THREE.PCFShadowMap : THREE.VSMShadowMap;   // VSM: sombra de contacto suave (pesa)
   const pm = new THREE.PMREMGenerator(renderer);
   const env = pm.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -163,14 +87,12 @@ function createEngine(THREE, RoomEnvironment, BUILDERS, loadCncAssets) {
   addEventListener("resize", resize);
   resize();
 
-  // Un elemento por escenario: los cuatro principales y las cuatro filas compactas
-  const items = [];
-  for (const s of launches) items.push({ kind: "main", key: s.key, sec: s, el: s.el, stage: s.stage });
-  $$(".row").forEach((el) => items.push({ kind: "row", key: el.dataset.model, el, stage: $(".stage", el) }));
-  for (const it of items) {
-    Object.assign(it, { built: false, drag: 0, vel: 0, dragging: false, spin: 0, cut: 0, runStart: null, t0: null, trig: false });
-    attachDrag(it);
-  }
+  // Un elemento por tarjeta de proyecto
+  const items = $$(".card[data-model]").map((el) => ({
+    key: el.dataset.model, el, stage: $(".stage", el),
+    built: false, drag: 0, vel: 0, dragging: false, runStart: null,
+  }));
+  for (const it of items) attachDrag(it);
 
   /* --- construcción de cada escena --- */
   let cncAssets;
@@ -193,12 +115,15 @@ function createEngine(THREE, RoomEnvironment, BUILDERS, loadCncAssets) {
     key.shadow.normalBias = 0.02;
     key.shadow.radius = 10;
     key.shadow.blurSamples = 16;
-    const fill = new THREE.DirectionalLight("#E8F0FF", 0.5);
+    const fill = new THREE.DirectionalLight("#F2F4F8", 0.3);
     fill.position.set(6, 3, 4);
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.17 }));
+    // luz de recorte fría desde atrás: separa el contorno de la máquina del fondo oscuro
+    const rim = new THREE.DirectionalLight("#D5DEEA", 1.3);
+    rim.position.set(-3, 5, -7);
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.45 }));
     floor.rotation.x = -PI / 2;
     floor.receiveShadow = true;
-    scene.add(key, fill, new THREE.HemisphereLight("#FFFFFF", "#CFC8BC", 0.5), floor, m.group);
+    scene.add(key, fill, rim, new THREE.HemisphereLight("#E6E9EE", "#2A2B2D", 0.35), floor, m.group);
     it.m = m;
     it.scene = scene;
     it.cam = new THREE.PerspectiveCamera(m.view.fov, 1, 0.1, 120);
@@ -210,8 +135,8 @@ function createEngine(THREE, RoomEnvironment, BUILDERS, loadCncAssets) {
     wake();
   }
 
-  // Puntos de encuadre por estado de montaje: esquinas de la caja de cada pieza, reducidas a
-  // sus puntos extremos en muchas direcciones (modelos principales) o a un cilindro (filas, que giran)
+  // Puntos de encuadre del modelo montado: esquinas de la caja de cada pieza, reducidas a
+  // sus puntos extremos en muchas direcciones
   const DIRS = (() => {
     const d = [];
     for (const el of [-30, 10, 50]) for (let i = 0; i < 20; i++) {
@@ -250,45 +175,27 @@ function createEngine(THREE, RoomEnvironment, BUILDERS, loadCncAssets) {
     }
     return out;
   }
-  function ring(src) {
-    let R = 0, y0 = Infinity, y1 = -Infinity;
-    for (let i = 0; i < src.length; i += 3) {
-      R = Math.max(R, Math.hypot(src[i], src[i + 2]));
-      y0 = Math.min(y0, src[i + 1]);
-      y1 = Math.max(y1, src[i + 1]);
-    }
-    const out = [];
-    for (const y of [y0, y1]) for (let i = 0; i < 24; i++) out.push(R * Math.cos(i / 24 * 2 * PI), y, R * Math.sin(i / 24 * 2 * PI));
-    return new Float32Array(out);
-  }
   function computeStates(it) {
     const m = it.m;
-    it.states = [];
-    for (let s = 0; s < STATES; s++) {
-      // en móvil el modelo siempre está montado: se calcula solo el último estado y se repite
-      if (compact() && s < STATES - 1) continue;
-      m.setAssembly(s / (STATES - 1));
-      m.update(0);
-      const pts = [];
-      collect(m, pts);
-      if (s === STATES - 1) for (let t = 1.5; t <= 15; t += 1.5) { m.update(t); collect(m, pts); }
-      const arr = Float32Array.from(pts);
-      it.states[s] = (it.kind === "main" ? support(arr) : ring(arr));
-    }
-    if (compact()) for (let s = 0; s < STATES - 1; s++) it.states[s] = it.states[STATES - 1];
-    m.setAssembly(0);
+    // el modelo siempre está montado: se calcula solo el último estado y se repite
+    m.setAssembly(1);
     m.update(0);
-    it.buf = new Float32Array(it.states[0].length);
-    it.xs = new Float32Array(it.states[0].length / 3);
+    const pts = [];
+    collect(m, pts);
+    for (let t = 1.5; t <= 15; t += 1.5) { m.update(t); collect(m, pts); }
+    const last = support(Float32Array.from(pts));
+    it.states = Array.from({ length: STATES }, () => last);
+    m.update(0);
+    it.buf = new Float32Array(last.length);
+    it.xs = new Float32Array(last.length / 3);
     it.ys = new Float32Array(it.xs.length);
     it.zs = new Float32Array(it.xs.length);
   }
 
   /* --- encuadre: la cámara mira en la dirección de la vista y se aleja lo justo para que quepa --- */
-  function fitCamera(it, a, az, aspect, zoom, margin) {
-    const f = a * (STATES - 1), i0 = Math.min(STATES - 2, Math.floor(f)), u = f - i0;
-    const A = it.states[i0], B = it.states[i0 + 1], P = it.buf, n = P.length / 3;
-    for (let i = 0; i < P.length; i++) P[i] = A[i] + (B[i] - A[i]) * u;
+  function fitCamera(it, az, aspect, margin) {
+    const A = it.states[STATES - 1], P = it.buf, n = P.length / 3;
+    for (let i = 0; i < P.length; i++) P[i] = A[i];
     const cel = Math.cos(it.el0), dx = cel * Math.sin(az), dy = Math.sin(it.el0), dz = cel * Math.cos(az);
     const L = Math.max(1e-6, Math.hypot(dx, dz));
     const rx = dz / L, rz = -dx / L, ux = -dx * dy / L, uy = L, uz = -dz * dy / L;
@@ -322,7 +229,6 @@ function createEngine(THREE, RoomEnvironment, BUILDERS, loadCncAssets) {
       cx += (ax + bx) / 2 * tW * (D - zm);
       cy += (ay + by) / 2 * tH * (D - zm);
     }
-    D *= zoom;
     const tx = cx * rx + cy * ux, ty = cy * uy, tz = cx * rz + cy * uz;
     it.cam.position.set(tx + D * dx, ty + D * dy, tz + D * dz);
     it.cam.lookAt(tx, ty, tz);
@@ -349,7 +255,7 @@ function createEngine(THREE, RoomEnvironment, BUILDERS, loadCncAssets) {
     st.addEventListener("lostpointercapture", end);
   }
 
-  /* --- construir cuando la sección está a 1,5 pantallas; las filas se montan al verse el 40 % --- */
+  /* --- construir cuando la tarjeta está a 1,5 pantallas --- */
   const queue = [];
   let busy = false;
   async function pump() {
@@ -369,12 +275,6 @@ function createEngine(THREE, RoomEnvironment, BUILDERS, loadCncAssets) {
     queue.push(e.target._it);
     pump();
   }), { rootMargin: "150% 0px" });
-  const rowIO = new IntersectionObserver((es) => es.forEach((e) => {
-    if (!e.isIntersecting) return;
-    rowIO.unobserve(e.target);
-    e.target._it.trig = true;
-    wake();
-  }), { threshold: 0.4 });
   // En móvil se libera lo que queda a más de 4 pantallas; si se vuelve, se reconstruye al acercarse
   function release(it) {
     it.scene.traverse((o) => {
@@ -387,6 +287,7 @@ function createEngine(THREE, RoomEnvironment, BUILDERS, loadCncAssets) {
       if (o.isInstancedMesh) o.dispose();
     });
     it.built = false;
+    it.shadowed = false;
     it.m = it.scene = it.cam = it.states = null;
     it.runStart = null;
     buildIO.observe(it.el);
@@ -399,14 +300,12 @@ function createEngine(THREE, RoomEnvironment, BUILDERS, loadCncAssets) {
     it.el._it = it;
     farIO.observe(it.el);
     buildIO.observe(it.el);
-    if (it.kind === "row") rowIO.observe(it.el);
   }
 
   /* --- pintado: un solo renderer y un viewport/scissor por escenario visible --- */
-  let lastDraw = -1e9, lastDrawY = -1;
+  let lastDraw = -1e9, lastDrawY = -1, shadowTick = 0;
   function render(now, dt) {
     // en móvil: ~30 fps, salvo mientras se hace scroll (el modelo tiene que seguir a su escenario)
-    const still = reduced || compact();
     if (compact() && now - lastDraw < 30 && scrollY === lastDrawY) return true;
     lastDraw = now;
     lastDrawY = scrollY;
@@ -419,29 +318,7 @@ function createEngine(THREE, RoomEnvironment, BUILDERS, loadCncAssets) {
       const r = it.stage.getBoundingClientRect();
       if (r.bottom <= 0 || r.top >= CH || r.right <= 0 || r.left >= CW || r.width < 2 || r.height < 2) continue;
       any = true;
-      let a, az, zoom = 1, margin;
-      if (it.kind === "main") {
-        const p = still ? 0.5 : it.sec.p;
-        a = still ? 1 : smooth(0.05, 0.5, p);
-        az = it.az0 + (-35 + 45 * p) * DEG - it.drag;
-        zoom = 1 - 0.07 * p;
-        margin = 0.84;
-        // el vídeo real se pone a la derecha del escenario: el modelo se encuadra en el hueco que queda
-        if (it.sec.clip) {
-          let target = 0;
-          // en pantalla estrecha el vídeo va bajo el escenario (en el flujo): el modelo ocupa todo el ancho
-          if (innerWidth > 999 && (it.sec.clipOn || still)) target = clamp(r.right - it.sec.clip.getBoundingClientRect().left + 24, 0, r.width * 0.6);
-          if (Math.abs(target - it.cut) > 0.5) { it.cut += (target - it.cut) * (1 - Math.exp(-dt * 6)); more = true; }
-          else it.cut = target;
-        }
-      } else {
-        if (it.trig && it.t0 === null) it.t0 = now;
-        a = still ? 1 : it.t0 === null ? 0 : easeOutExpo((now - it.t0) / 1600);
-        if (a < 1 && it.t0 !== null) more = true;
-        if (!paused && a >= 0.98) it.spin += 0.15 * dt;
-        az = it.az0 + it.spin - it.drag;
-        margin = 0.88;
-      }
+      const az = it.az0 - 12.5 * DEG - it.drag;
       // muelle de vuelta tras soltar
       if (!it.dragging && (it.drag !== 0 || it.vel !== 0)) {
         it.vel += (-90 * it.drag - 9 * it.vel) * dt;
@@ -449,27 +326,24 @@ function createEngine(THREE, RoomEnvironment, BUILDERS, loadCncAssets) {
         if (Math.abs(it.drag) < 1e-4 && Math.abs(it.vel) < 1e-3) { it.drag = 0; it.vel = 0; }
         else more = true;
       }
-      it.m.setAssembly(a);
-      if (a >= 0.98) {
-        if (it.runStart === null) it.runStart = simT;
-        it.m.update(simT - it.runStart);
-      } else { it.runStart = null; it.m.update(0); }
-      const w = Math.max(2, r.width - it.cut);
-      it.cam.aspect = w / r.height;
+      it.m.setAssembly(1);
+      if (it.runStart === null) it.runStart = simT;
+      it.m.update(simT - it.runStart);
+      it.cam.aspect = r.width / r.height;
       it.cam.updateProjectionMatrix();
-      fitCamera(it, a, az, it.cam.aspect, zoom, margin);
+      fitCamera(it, az, it.cam.aspect, 0.86);
       const y = CH - r.bottom;
-      renderer.setViewport(r.left, y, w, r.height);
-      renderer.setScissor(r.left, y, w, r.height);
+      renderer.setViewport(r.left, y, r.width, r.height);
+      renderer.setScissor(r.left, y, r.width, r.height);
+      // en móvil la sombra se redibuja una de cada tres veces (cuesta casi la mitad del cuadro)
+      if (light) { renderer.shadowMap.needsUpdate = (shadowTick++ % 3) === 0 || !it.shadowed; it.shadowed = true; }
       renderer.render(it.scene, it.cam);
     }
-    return more || (any && !paused && !document.hidden);
+    return more || now < keepUntil || (any && !paused && !document.hidden);
   }
 
   return { render };
 }
 
-updateText();
-applyMotion();
 if (document.readyState === "complete") boot3d();
 else addEventListener("load", boot3d, { once: true });
