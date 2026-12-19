@@ -5,31 +5,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy &amp; legal notice · Rodrigo Fernández Coleto</title>
 <meta name="description" content="Who runs this portfolio, what it collects (nothing: no cookies, no analytics, no forms) and which services receive your IP address when the page loads.">
-<meta name="theme-color" content="#0b1420">
+<meta name="theme-color" content="#E8E6E1">
 <link rel="canonical" href="https://rodrigo-fdz.github.io/privacy.html">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0b1420;--ink:#e9eef4;--soft:#a9b4c2;--line:#22324a;--blue:#7fb0f0;--acc:#ff5a36}
+:root{color-scheme:light;--bg:#E8E6E1;--ink:#16181B;--soft:#55595F;--line:#C9C6BF;--acc:#FF4F1F}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,"Segoe UI",Arial,sans-serif}
-a{color:var(--blue)}
-a:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
-nav{border-bottom:1px solid var(--line);padding:14px max(5vw,16px)}
-nav a{font-family:Poppins,sans-serif;font-weight:600;color:var(--ink);text-decoration:none}
-main{max-width:760px;margin:0 auto;padding:clamp(32px,6vw,64px) max(5vw,16px)}
-h1{font-family:Poppins,sans-serif;font-size:clamp(30px,4.4vw,42px);line-height:1.1;margin:0 0 8px}
-h2{font-family:Poppins,sans-serif;font-size:20px;margin:36px 0 8px}
+html{background:var(--bg);scrollbar-color:var(--soft) var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.65 Archivo,"Segoe UI",Arial,sans-serif}
+::selection{background:var(--ink);color:var(--bg)}
+a{color:var(--ink);text-underline-offset:.18em;text-decoration-thickness:1.5px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+nav{border-bottom:1px solid var(--line);padding:0 max(4vw,16px);height:64px;display:flex;align-items:center}
+nav a{font-stretch:125%;font-weight:800;font-size:15px;letter-spacing:-.01em;text-decoration:none}
+main{max-width:760px;margin:0 auto;padding:clamp(32px,6vw,64px) max(4vw,16px)}
+h1{font-stretch:125%;font-weight:800;font-size:clamp(30px,4.4vw,44px);line-height:1.1;letter-spacing:-.01em;margin:0 0 8px}
+h2{font-stretch:112%;font-weight:700;font-size:20px;margin:36px 0 8px}
 p,li{color:var(--soft)}
-p{margin:0 0 12px}
+p{margin:0 0 12px;max-width:70ch}
 ul{padding-left:20px;margin:0 0 12px}
 li{margin-bottom:8px}
 b{color:var(--ink)}
-small{display:block;margin-top:40px;color:var(--soft)}
+.back{display:inline-flex;align-items:center;min-height:44px;margin-top:40px;padding:0 20px;border-radius:6px;font-weight:700;font-size:15px;text-decoration:none;border:1.5px solid var(--ink)}
+.back:hover{background:var(--ink);color:var(--bg)}
 </style>
 </head>
 <body>
@@ -49,7 +52,7 @@ small{display:block;margin-top:40px;color:var(--soft)}
   <ul>
     <li><b>GitHub Pages</b>, which hosts the site. GitHub may keep logs of visitor IP addresses for security. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub General Privacy Statement</a>.</li>
     <li><b>Google Fonts</b> (fonts.googleapis.com and fonts.gstatic.com), which delivers the typefaces. See <a href="https://developers.google.com/fonts/faq/privacy" rel="noopener">Google Fonts and privacy</a>.</li>
-    <li><b>jsDelivr</b> (cdn.jsdelivr.net), which delivers the three.js library used for the 3D scene at the top of the home page. See the <a href="https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net" rel="noopener">jsDelivr privacy policy</a>.</li>
+    <li><b>jsDelivr</b> (cdn.jsdelivr.net), which delivers the three.js library used for the 3D models on the home page. See the <a href="https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net" rel="noopener">jsDelivr privacy policy</a>.</li>
   </ul>
 
   <h2>Links to other sites</h2>
@@ -59,9 +62,9 @@ small{display:block;margin-top:40px;color:var(--soft)}
   <p>The only personal data published here is my own name, contact details and CV, shared so that employers can reach me. If you write to me, your message is used only to answer you. Under the GDPR you can ask me what data of yours I hold, and have it corrected or deleted, by writing to the address above.</p>
 
   <h2>Content</h2>
-  <p>Text, illustrations and the 3D scene are my own work. You are welcome to quote project descriptions with a link back to this page.</p>
+  <p>Text, illustrations and the 3D models are my own work. You are welcome to quote project descriptions with a link back to this page.</p>
 
-  <small><a href="./">← Back to the portfolio</a></small>
+  <a class="back" href="./">← Back to the portfolio</a>
 </main>
 <script>document.querySelectorAll("[data-u]").forEach(a=>{const e=a.dataset.u+"@"+a.dataset.d;a.href="mailto:"+e;a.textContent=e})</script>
 </body>

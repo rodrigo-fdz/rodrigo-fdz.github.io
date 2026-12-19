@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rodrigo Fernández Coleto · Automation &amp; Industrial Data Portfolio</title>
-<meta name="claude:search" content="Personal engineering portfolio of an electronic and industrial automation engineering student. Shows built projects (embedded greenhouse controller, robot pick-and-place cells, firmware scanner, control labs), planned industrial-data projects, experience and contact. Dark page with an animated 3D industrial cell in the hero and a deep blue band.">
+<meta name="claude:search" content="Personal engineering portfolio of an electronic and industrial automation engineering student. Shows built projects (embedded greenhouse controller, robot pick-and-place cells, firmware scanner, control labs), planned industrial-data projects, experience and contact. Light grey studio background, an interactive robot drawn in ink dots at the top that follows the cursor, and a 3D model of each project that assembles as you scroll.">
 <meta name="description" content="Final-year Electronic &amp; Industrial Automation Engineering student in Madrid. Embedded control, PLCs, robot cells and industrial data. Projects, experience and CV.">
-<meta name="theme-color" content="#0b1420">
+<meta name="theme-color" content="#E8E6E1">
 <link rel="canonical" href="https://rodrigo-fdz.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://rodrigo-fdz.github.io/">
@@ -15,7 +15,7 @@
 <meta property="og:image" content="https://rodrigo-fdz.github.io/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Portfolio header: a 3D robot cell with a conveyor, a greenhouse and a live temperature control chart">
+<meta property="og:image:alt" content="Portfolio header: an ABB IRB120 robot drawn in ink dots with orange joints, next to the name Rodrigo Fernández Coleto">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -24,658 +24,417 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="modulepreload" href="site.js">
+<link rel="modulepreload" href="hero.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.min.js">
+<link rel="preload" href="hero-points.bin" as="fetch" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<script>
+document.documentElement.classList.add("js");
+try{var c=document.createElement("canvas");if(!(c.getContext("webgl2")||c.getContext("webgl")))throw 0}catch(e){document.documentElement.classList.add("no3d")}
+if(matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("rm");
+</script>
 <style>
-:root{color-scheme:dark;
-  --bg:light-dark(#ffffff,#0b1420);--ink:light-dark(#111418,#e9eef4);--soft:light-dark(#525a66,#a9b4c2);
-  --line:light-dark(#dfe3e8,#22324a);--card:light-dark(#f5f7fa,#111d2d);
-  --blue:light-dark(#1f4f8f,#7fb0f0);--deep:light-dark(#14325c,#0f2645);--on-deep:#eef4fb;
-  --acc:#ff5a36;--dot:light-dark(#c3c8cf,#2a3a52);--leaf:light-dark(#3e9b5a,#5fbf7c)}
-:root[data-theme]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Segoe UI",Arial,sans-serif;overflow-x:clip}
-a{color:var(--blue)}
-h1,h2,h3{font-family:Poppins,"Segoe UI",sans-serif;line-height:1.1;margin:0}
-.band{padding-block:clamp(36px,5vw,72px);padding-inline:max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;font-weight:600;text-decoration:none;border:1.5px solid var(--ink);color:var(--ink)}
-.btn.main{background:var(--ink);color:var(--bg)}
-.btn:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+:root{--bg:#E8E6E1;--ink:#16181B;--soft:#55595F;--line:#C9C6BF;--acc:#FF4F1F;--gut:clamp(16px,4vw,56px);--bar:64px;--ease:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box}
+html{background:var(--bg);color-scheme:light;scrollbar-color:var(--soft) var(--bg);scroll-behavior:smooth;scroll-padding-top:80px}
+html.rm{scroll-behavior:auto}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 Archivo,"Segoe UI",Arial,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+::selection{background:var(--ink);color:var(--bg)}
+a{color:var(--ink);text-underline-offset:.18em;text-decoration-thickness:1.5px}
+a:hover{text-decoration-thickness:2.5px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+h1,h2,h3,p,ul,figure{margin:0}
+.x{font-stretch:125%;font-weight:800;line-height:1.05;letter-spacing:-.01em}
+.x2{font-stretch:112%;font-weight:500}
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
+html.no3d #gl{display:none}
+.hero,main,footer{position:relative;z-index:1}
 
-/* nav */
-nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;align-items:center;gap:20px;padding:10px max(5vw,16px);max-width:none}
-nav b{font-family:Poppins,sans-serif;font-weight:600;margin-right:auto;white-space:nowrap}
-nav .links{display:flex;gap:18px;overflow-x:auto}
-nav .links a{color:var(--soft);text-decoration:none;font-size:15px;white-space:nowrap}
-nav .links a:hover{color:var(--ink)}
-nav .navcta{flex:none;display:inline-flex;align-items:center;min-height:36px;padding:0 16px;border-radius:999px;background:var(--acc);color:#0b1420;font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap}
-nav .navcta:hover{background:#ff7350}
-@media(max-width:600px){nav .links{display:none}}
+/* botones */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:6px;font:700 15px/1 Archivo,"Segoe UI",Arial,sans-serif;text-decoration:none;color:var(--ink);border:1.5px solid var(--ink);background:transparent;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--ink);color:var(--bg)}
+.btn.main{background:var(--acc);border-color:var(--acc);color:var(--ink)}
+.btn.main:hover{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+svg .i-play{display:none}
+.is-paused svg .i-play{display:block}
+.is-paused svg .i-pause{display:none}
+svg{fill:currentColor}
 
-/* hero */
-.hero{position:relative;overflow:hidden}
-.hero::before{content:"";position:absolute;top:0;right:0;width:60%;height:85%;background-image:radial-gradient(var(--dot) 1.1px,transparent 1.4px);background-size:14px 14px;-webkit-mask-image:radial-gradient(ellipse at top right,#000,transparent 70%);mask-image:radial-gradient(ellipse at top right,#000,transparent 70%)}
-.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,56px);align-items:center}
-.kick{color:var(--blue);font-weight:600;margin:0 0 14px}
-.hero h1{font-size:clamp(34px,4.6vw,54px);font-weight:700;letter-spacing:-.5px}
-.hero p.lead{font-size:18px;color:var(--soft);max-width:34em;margin:18px 0 26px}
-.cta{display:flex;flex-wrap:wrap;gap:12px}
-.art{position:relative}
-.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-.art svg{width:100%;height:auto;display:block;transition:opacity .8s}
-.stage{position:absolute;inset:-7% -6% -7% -4%;pointer-events:none;opacity:0;transition:opacity 1.4s ease}
-.stage canvas{display:block;width:100%;height:100%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent),linear-gradient(transparent,#000 8%,#000 92%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent),linear-gradient(transparent,#000 8%,#000 92%,transparent);mask-composite:intersect}
-.art.has3d .stage{opacity:1}
-.art.has3d>svg{opacity:0;visibility:hidden}
-.hud{position:absolute;display:none;align-items:center;gap:8px;font-size:12.5px;font-weight:500;color:var(--soft);padding:4px 12px;border-radius:999px;background:color-mix(in srgb,var(--card) 82%,transparent);border:1px solid var(--line);white-space:nowrap}
-.hud.a{top:0;left:0}.hud.b{bottom:0;right:0}.hud.c{bottom:0;left:0;cursor:pointer;font:inherit;font-size:12.5px;font-weight:500;color:var(--ink)}
-.hud.c:hover{border-color:var(--blue)}.hud.c:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
-.hud.c i{width:9px;height:10px;border-radius:0;background:none;box-shadow:none;animation:none}
-.hud.c i.bars{border-left:3px solid currentColor;border-right:3px solid currentColor}
-.hud.c i.play{width:0;height:0;border-left:9px solid currentColor;border-top:5px solid transparent;border-bottom:5px solid transparent}
-.art.has3d .hud{display:inline-flex}
-.hud i{width:8px;height:8px;border-radius:50%;background:var(--leaf);box-shadow:0 0 8px var(--leaf);animation:blink 1.6s ease-in-out infinite}
-@keyframes blink{50%{opacity:.25}}
-@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-.hero .copy>*{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
-.hero .copy>:nth-child(2){animation-delay:.12s}.hero .copy>:nth-child(3){animation-delay:.24s}.hero .copy>:nth-child(4){animation-delay:.36s}
-.hero .art{animation:rise 1.1s .2s cubic-bezier(.2,.7,.2,1) both}
-@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.art{order:-1}.stage{inset:-4% -3%}}
+/* barra superior */
+.bar{position:fixed;inset:0 0 auto 0;height:var(--bar);z-index:50;display:flex;align-items:center;gap:24px;padding-inline:var(--gut);border-bottom:1px solid transparent;transition:background-color .25s,border-color .25s}
+.bar.solid{background:#E8E6E1;border-bottom-color:var(--line)}
+.brand{font-size:15px;color:var(--ink);text-decoration:none;white-space:nowrap}
+.links{display:flex;gap:22px}
+.links a{font-size:15px;font-weight:500;color:var(--ink)}
+.act{margin-left:auto;display:flex;gap:10px;align-items:center}
+.bar .btn{min-height:44px;padding:0 16px}
+.motion{padding:0 14px}
+@media(max-width:759px){.links{display:none}.motion span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.motion{padding:0;width:44px}}
+@media(max-width:560px){.bar:not(.solid) .brand{visibility:hidden}.cvbtn{display:none}.brand{font-size:13px;white-space:normal;line-height:1.15}.bar{gap:10px}}
 
-/* figures */
-.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.figs div{padding:22px 18px;border-left:1px solid var(--line)}
-.figs div:first-child{border-left:0}
-.figs strong{display:block;font-family:Poppins,sans-serif;font-size:clamp(30px,3.4vw,44px);line-height:1;color:var(--blue)}
-.figs span{color:var(--soft);font-size:15px}
-@media(max-width:760px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.figs div:nth-child(3){border-left:0}.figs div:nth-child(n+3){border-top:1px solid var(--line)}}
+/* inicio: solo la caja; lo de dentro lo estiliza hero.css */
+.hero{position:relative;z-index:1;height:100svh;min-height:560px;overflow:hidden;background:var(--bg)}
+.lead{font-size:18px;max-width:34em}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+/* secciones */
+.sec{padding:clamp(56px,8vw,112px) var(--gut)}
+.head{display:flex;flex-direction:column;gap:12px}
+.head h2{font-size:clamp(32px,4vw,56px)}
+.head p{color:var(--soft);font-size:18px;max-width:60ch}
+.intro{padding-block:clamp(56px,8vw,112px) clamp(48px,7vw,96px)}.intro .big{margin-top:clamp(40px,6vw,80px)}
+.intro .big{font-size:clamp(26px,3vw,44px);line-height:1.3;max-width:30ch}
+.intro .small{font-size:16px;color:var(--soft);margin-top:28px}
+.projects>.head{padding-bottom:clamp(24px,4vw,48px)}
+.desc,.hard p,.status{max-width:70ch}
 
-/* sections */
-.head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;margin-bottom:28px}
-.head h2{font-size:clamp(28px,3.2vw,40px)}
-.head p{color:var(--soft);margin:0;max-width:40em}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-.grid>.card:last-child:nth-child(odd){grid-column:1/-1}
-@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
-.card{background:var(--card);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:12px}
-.card h3{font-size:21px}
-.meta{display:flex;flex-wrap:wrap;gap:6px}
-.meta span{font-size:13px;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--blue) 12%,transparent);color:var(--blue);font-weight:500}
-.card p{margin:0}
-.card .hard{border-left:3px solid var(--acc);padding-left:12px;color:var(--soft)}
-.card .hard b{color:var(--ink)}
-.status{font-size:14px;color:var(--soft)}
-/* project video */
-.card .txt{display:flex;flex-direction:column;gap:12px}
-.clip{margin:0;max-width:260px}
-.clip video{display:block;width:100%;height:auto;aspect-ratio:478/850;border-radius:10px;background:#0b1420;object-fit:cover}
-.clip figcaption{font-size:13px;line-height:1.45;color:var(--soft);margin-top:8px}
-@media(min-width:1100px),(min-width:520px) and (max-width:760px){.card.has-vid{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,210px);gap:22px;align-items:start}.clip{max-width:none}}
+/* piezas de texto de los proyectos */
+.tech{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0}
+.tech li{font-size:14px;line-height:1;padding:6px 9px;border:1px solid var(--soft);border-radius:4px}
+.status{font-size:15px;color:var(--soft)}
+.hard .hl{display:flex;align-items:center;gap:9px;font-weight:700;margin-bottom:2px}
+.mk{display:inline-block;width:8px;height:8px;background:var(--acc);flex:none}
+.fig strong{display:block;font-stretch:125%;font-weight:800;font-size:clamp(48px,6vw,88px);line-height:1;letter-spacing:-.01em}
+.fig span{display:block;color:var(--soft);font-size:15px;line-height:1.4;max-width:26ch;margin-top:8px}
 
-/* next builds band */
-.deep{background:var(--deep);color:var(--on-deep)}
-.deep .head p{color:#bcd0ea}
-.deep .card{background:rgba(255,255,255,.07)}
-.deep .card .meta span{background:rgba(255,255,255,.12);color:#fff}
-.deep .card .hard{color:#cfdcee;border-color:var(--acc)}
-.deep .card .hard b{color:#fff}
-.plan{font-size:13px;color:#bcd0ea}
-.track{position:relative;height:8px;border-radius:4px;background:rgba(255,255,255,.14);margin-top:4px}
-.track i{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--acc)}
-.months{display:flex;justify-content:space-between;font-size:13px;color:#9fb6d6;margin-top:4px}
-.pill{align-self:flex-start;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;border:1.5px solid var(--acc);color:#fff}
+/* secciones de lanzamiento */
+.launch{position:relative;height:320vh;border-top:1px solid var(--line)}
+.pin{position:sticky;top:0;height:100svh;padding-top:var(--bar);display:grid;grid-template-columns:34% 66%;grid-template-rows:minmax(0,1fr)}
+.launch .copy{grid-column:1;grid-row:1;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:0 24px 0 var(--gut);font-size:clamp(15px,2.05vh,17px);line-height:1.55;min-height:0}
+.launch .name{font-size:clamp(32px,min(3.3vw,6vh),60px)}
+.launch .stage{grid-column:2;grid-row:1;min-height:0;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.stage.grabbing{cursor:grabbing}
+.launch .fig{grid-column:2;grid-row:1;align-self:start;justify-self:start;padding:clamp(16px,3vh,32px) 0 0 8px;pointer-events:none}
+.launch .clip{grid-column:2;grid-row:1;align-self:center;justify-self:end;margin-right:var(--gut)}
+.clip video{display:block;height:min(62svh,560px);width:auto;aspect-ratio:478/850;border-radius:8px;background:var(--line);object-fit:cover}
+.clip figcaption{font-size:13px;line-height:1.45;color:var(--soft);margin-top:8px;max-width:calc(min(62svh,560px)*.5624)}
 
-/* timeline */
-.tl{display:grid;gap:12px}
-.tl .row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:16px;align-items:center}
-.tl .row b{display:block;font-family:Poppins,sans-serif;font-weight:600;font-size:16px}
-.tl .row small{color:var(--soft);font-size:14px}
-.tl .bar{position:relative;height:26px;border-radius:6px;background:var(--card)}
-.tl .bar i{position:absolute;top:0;bottom:0;border-radius:6px;background:var(--blue)}
-.tl .bar i.hot{background:var(--acc)}
-.years{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:16px;color:var(--soft);font-size:13px}
+/* entrada de cada tramo de texto */
+html.js:not(.no3d):not(.rm) .launch:not(.nomodel) .beat{opacity:0;transform:translateY(16px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+html.js:not(.no3d):not(.rm) .launch:not(.nomodel) .beat.on{opacity:1;transform:none}
+
+/* filas compactas */
+.more>.head{padding-bottom:clamp(8px,2vw,24px);border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:min(44vw,520px) minmax(0,1fr);gap:clamp(24px,5vw,80px);align-items:center;padding:clamp(40px,6vw,88px) var(--gut);border-top:1px solid var(--line)}
+.row:nth-of-type(even){grid-template-columns:minmax(0,1fr) min(44vw,520px)}
+.row:nth-of-type(even) .stage{order:2}
+.row .stage{aspect-ratio:1;width:100%;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.row .copy{display:flex;flex-direction:column;gap:14px}
+.row .name{font-size:clamp(26px,2.8vw,42px)}
+.row .fig strong{font-size:clamp(44px,5vw,72px)}
+@media(max-width:999px){.row,.row:nth-of-type(even){grid-template-columns:minmax(0,1fr)}.row .stage,.row:nth-of-type(even) .stage{order:0;max-width:440px}}
+
+/* siguiente: lo planificado, solo en contorno */
+.nextb,.exp{border-top:1px solid var(--line)}
+.plist{margin-top:clamp(24px,4vw,48px)}
+.phead,.prow{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:clamp(24px,4vw,64px)}
+.months{display:flex;justify-content:space-between;font-size:14px;color:var(--soft)}
+.phead{padding-bottom:10px}
+.prow{padding:clamp(24px,3vw,40px) 0;border-top:1px solid var(--line);align-items:start}
+.ptxt{display:flex;flex-direction:column;gap:12px}
+.ph{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.ph .name{font-size:clamp(22px,2.2vw,32px)}
+.tag{font-size:13px;font-weight:700;line-height:1;padding:6px 9px;border:1.5px solid var(--ink);border-radius:4px}
+.shows{color:var(--soft)}
+.shows b{color:var(--ink)}
+.wl{font-size:14px;color:var(--soft);margin-bottom:8px}
+.track{position:relative;height:20px;border-left:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.track b{position:absolute;top:0;bottom:0;width:0;border-left:1px solid var(--line)}
+.track i{position:absolute;top:2px;bottom:2px;border:1.5px solid var(--ink);border-radius:3px}
+@media(max-width:899px){.phead{grid-template-columns:minmax(0,1fr)}.phead>span{display:none}.prow{grid-template-columns:minmax(0,1fr);gap:16px}}
+
+/* experiencia */
+.years,.trow{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:16px;align-items:center}
+.years{margin-top:clamp(24px,4vw,40px);color:var(--soft);font-size:14px;padding-bottom:8px}
 .years div:last-child{display:flex;justify-content:space-between}
-@media(max-width:640px){.tl .row,.years{grid-template-columns:minmax(0,1fr)}.years div:first-child{display:none}}
+.tl{display:grid;gap:12px}
+.trow b{display:block;font-weight:700;font-size:16px}
+.trow small{color:var(--soft);font-size:14px}
+.trk{position:relative;height:26px;border-radius:4px;background:var(--line)}
+.trk i{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--soft)}
+.trk i.deg{background:var(--ink)}
+@media(max-width:640px){.years,.trow{grid-template-columns:minmax(0,1fr)}.years div:first-child{display:none}}
 
-/* skills */
-.skills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+/* habilidades */
+.skillsec{padding-top:0}
+.skills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,56px);margin-top:clamp(24px,4vw,40px);border-top:1px solid var(--line);padding-top:clamp(24px,3vw,36px)}
+.skills h3{font-weight:700;font-size:17px;margin-bottom:10px}
+.skills ul{padding-left:18px;color:var(--soft)}
+.skills li+li{margin-top:6px}
 @media(max-width:860px){.skills{grid-template-columns:minmax(0,1fr)}}
-.skills h3{font-size:17px;margin-bottom:8px}
-.skills ul{margin:0;padding-left:18px;color:var(--soft)}
 
-footer{border-top:1px solid var(--line)}
-footer .wrap{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:center;justify-content:space-between}
-footer h2{font-size:clamp(26px,3vw,36px)}
-footer .c{display:flex;flex-wrap:wrap;gap:10px 22px}
-footer small{display:block;color:var(--soft);margin-top:18px;width:100%}
+/* contacto */
+footer{border-top:1px solid var(--line);padding-top:clamp(64px,10vw,140px)}
+.lets{font-size:clamp(56px,9vw,160px);line-height:.95}
+.clist{list-style:none;padding:0;margin-top:clamp(28px,4vw,56px);display:flex;flex-direction:column;gap:12px}
+.clist a{font-size:18px;font-weight:500}
+.clist .mail{font-size:clamp(24px,3vw,32px);font-weight:700;overflow-wrap:anywhere}
+.langs{margin-top:clamp(48px,7vw,96px);color:var(--soft);font-size:15px;max-width:70ch}
+.langs a{color:var(--ink)}
 
-@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
-@keyframes draw{from{stroke-dashoffset:900}to{stroke-dashoffset:0}}
-@keyframes spin{to{transform:rotate(360deg)}}
-.trace{stroke-dasharray:900;animation:draw 3.5s ease-out both}
-.fan{transform-origin:154px 178px;animation:spin 1.6s linear infinite}
+/* sin 3D o con movimiento reducido: secciones de altura normal y todo el texto visible */
+html.no3d .launch,html.rm .launch,.launch.nomodel{height:auto}
+html.no3d .pin,html.rm .pin,.launch.nomodel .pin{position:relative;height:auto;padding-block:clamp(40px,6vw,80px) clamp(40px,6vw,80px)}
+html.no3d .launch .copy,.launch.nomodel .copy{grid-column:1/-1;max-width:70ch;font-size:17px}
+html.no3d .stage,.launch.nomodel .stage,.row.nomodel .stage{display:none}
+html.no3d .launch .fig,html.no3d .launch .clip,.launch.nomodel .fig,.launch.nomodel .clip{grid-column:1/-1;grid-row:auto;justify-self:start;margin:24px 0 0;padding:0}
+html.no3d .pin,.launch.nomodel .pin{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
+html.rm:not(.no3d) .pin{padding-top:clamp(40px,6vw,80px)}
+html.rm:not(.no3d) .launch .stage{min-height:min(70svh,640px)}
+html.rm:not(.no3d) .launch .copy{font-size:17px}
+html.no3d .row,.row.nomodel{grid-template-columns:minmax(0,1fr)}
+
+/* móvil y tableta: escenario arriba, texto debajo */
+@media(max-width:999px){
+  .launch{height:240vh}
+  .pin{--stg:50svh;grid-template-columns:minmax(0,1fr);grid-template-rows:calc(var(--stg) - var(--bar));grid-auto-rows:auto;align-content:start;row-gap:8px}
+  .launch .stage{grid-column:1;grid-row:1}
+  .launch .copy{grid-column:1;grid-row:2;justify-content:flex-start;gap:8px;padding:12px var(--gut) 0;font-size:14.5px;line-height:1.45}
+  .launch .name{font-size:clamp(24px,6.4vw,34px)}
+  /* la cifra sale del escenario y va en la columna de texto, tras la línea de estado:
+     el bloque de texto se "deshace" y cada tramo se ordena como elemento del grid */
+  html:not(.no3d) .launch:not(.nomodel) .copy{display:contents}
+  html:not(.no3d) .launch:not(.nomodel) .copy>*,html:not(.no3d) .launch:not(.nomodel) .fig{grid-column:1;margin-inline:var(--gut)}
+  html:not(.no3d) .launch:not(.nomodel) .name{order:1;margin-top:4px}
+  html:not(.no3d) .launch:not(.nomodel) .tech{order:2}
+  html:not(.no3d) .launch:not(.nomodel) .status{order:3}
+  html:not(.no3d) .launch:not(.nomodel) .fig{order:4;grid-row:auto;align-self:start;padding:0}
+  html:not(.no3d) .launch:not(.nomodel) .desc{order:5}
+  html:not(.no3d) .launch:not(.nomodel) .hard{order:6}
+  html:not(.no3d) .launch:not(.nomodel) .fig{display:flex;align-items:center;gap:12px}
+  html:not(.no3d) .launch:not(.nomodel) .fig span{margin:0;max-width:30ch}
+  html:not(.no3d) .launch:not(.nomodel) .fig strong{white-space:nowrap;flex:none}
+  .launch .fig strong{font-size:44px}
+  .launch .fig span{font-size:13px}
+  .launch .clip{grid-column:1;grid-row:1;align-self:end;margin-right:var(--gut);margin-bottom:8px}
+  .clip video{height:min(30svh,260px)}
+  .clip figcaption{display:none}
+  .status{font-size:13.5px}
+  .tech li{font-size:12.5px;padding:5px 7px}
+  html.no3d .launch .copy,html.no3d .launch .fig,html.no3d .launch .clip{grid-row:auto}
+  html.no3d .launch{height:auto}
+  html.rm .launch{height:auto}
+  html.rm:not(.no3d) .pin{grid-template-rows:min(60svh,420px)}
+  html.rm:not(.no3d) .launch .copy{padding-top:24px;font-size:16px}
+  html.rm:not(.no3d) .launch .stage{min-height:0}
+}
+
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}.bar{transition:none}}
+
+
 </style>
+<link rel="stylesheet" href="hero.css">
 </head>
 <body>
+<canvas id="gl" aria-hidden="true"></canvas>
 
-<nav><div class="wrap">
-  <b>Rodrigo Fernández Coleto</b>
+<nav class="bar" aria-label="Main">
+  <a class="brand x" href="#top">Rodrigo Fernández Coleto</a>
   <div class="links"><a href="#projects">Projects</a><a href="#next">Next builds</a><a href="#experience">Experience</a></div>
-  <a class="navcta" href="#contact">Get in touch</a>
-</div></nav>
-
-<header class="hero band"><div class="wrap">
-  <div class="copy">
-    <p class="kick">Electronic &amp; Industrial Automation Engineering · University of Alcalá</p>
-    <h1>I build the systems that produce industrial data – and I want to know what it says.</h1>
-    <p class="lead">Final-year engineering student in Madrid. Embedded controllers, PLCs, robot cells and control loops – and now the data they generate: statistics, process monitoring and machine learning. Looking for an industrial data &amp; analytics internship in 2027.</p>
-    <div class="cta"><a class="btn main" href="#projects">See the projects</a><a class="btn" href="Rodrigo_Fernandez_Coleto_CV.pdf" download>Download CV (PDF)</a></div>
+  <div class="act">
+    <a class="btn main" href="https://www.linkedin.com/in/rodrigo-fern%C3%A1ndez-coleto-b8820b282/" data-u="rodrigofernandezcoleto" data-d="gmail.com">Email me</a>
+    <a class="btn cvbtn" href="Rodrigo_Fernandez_Coleto_CV.pdf" download>CV (PDF)</a>
+    <button class="btn motion" id="motion" type="button" aria-label="Pause motion"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path class="i-pause" d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/><path class="i-play" d="M4 2.5v11l9-5.5z"/></svg><span>Pause motion</span></button>
   </div>
+</nav>
 
-  <div class="art">
-  <p class="sr">Illustration: a robot arm picks boxes from a conveyor and stacks them on a pallet, next to a greenhouse with a fan and a microcontroller board, while a screen shows a live temperature control chart.</p>
-  <div class="stage" id="stage" aria-hidden="true"></div>
-  <span class="hud a" aria-hidden="true"><i></i>Live · simulated cell</span>
-  <span class="hud b" aria-hidden="true" id="hudParts">parts placed 0</span>
-  <button class="hud c" id="pause" type="button" aria-pressed="false" aria-label="Pause the 3D animation"><i class="bars"></i>Pause</button>
-  <svg viewBox="0 0 640 470" aria-hidden="true">
-    <defs>
-      <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe3fb"/><stop offset="1" stop-color="#eef6ff"/></linearGradient>
-      <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3f5f8"/><stop offset="1" stop-color="#c9d0da"/></linearGradient>
-      <linearGradient id="scr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14325c"/><stop offset="1" stop-color="#0d2140"/></linearGradient>
-    </defs>
-    <!-- floor -->
-    <ellipse cx="330" cy="300" rx="310" ry="26" fill="var(--blue)" opacity=".08"/>
-
-    <!-- greenhouse -->
-    <g>
-      <path d="M40 290 V190 Q40 120 120 112 Q200 120 200 190 V290 Z" fill="url(#glass)" stroke="var(--blue)" stroke-width="2.5"/>
-      <path d="M120 112 V290 M40 220 H200 M70 140 V290 M170 140 V290" stroke="var(--blue)" stroke-width="1.2" opacity=".45"/>
-      <path d="M120 112 L172 84 L196 128" fill="#dbe9fb" stroke="var(--blue)" stroke-width="2.5" stroke-linejoin="round"/>
-      <text x="176" y="76" font-size="12" fill="var(--blue)" font-family="Inter">servo roof</text>
-      <g fill="#3e9b5a">
-        <path d="M78 290 C74 262 86 246 96 240 C92 258 92 274 84 290Z"/>
-        <path d="M96 290 C104 260 122 250 134 252 C122 262 112 276 104 290Z"/>
-        <path d="M146 290 C142 268 150 252 164 246 C160 264 160 276 154 290Z"/>
-      </g>
-      <rect x="52" y="230" width="16" height="22" rx="3" fill="#111418"/>
-      <text x="46" y="224" font-size="12" fill="var(--blue)" font-family="Inter">LM35</text>
-      <circle cx="154" cy="178" r="20" fill="#fff" stroke="var(--blue)" stroke-width="2.5"/>
-      <g class="fan" fill="var(--blue)"><path d="M154 178 L154 160 Q166 164 154 178Z"/><path d="M154 178 L171 184 Q164 194 154 178Z"/><path d="M154 178 L139 188 Q136 174 154 178Z"/></g>
-      <text x="132" y="214" font-size="12" fill="var(--blue)" font-family="Inter">fan · rpm</text>
-    </g>
-
-    <!-- wires -->
-    <path d="M68 244 C120 330 210 330 250 270" fill="none" stroke="#ff5a36" stroke-width="2"/>
-    <path d="M174 178 C220 170 236 230 262 250" fill="none" stroke="var(--blue)" stroke-width="2"/>
-
-    <!-- board -->
-    <g>
-      <rect x="236" y="232" width="120" height="70" rx="6" fill="#123a63"/>
-      <rect x="236" y="232" width="120" height="6" rx="3" fill="#1f5a92"/>
-      <rect x="274" y="250" width="44" height="34" rx="3" fill="#0b1420"/>
-      <text x="279" y="271" font-size="9" fill="#cfe3fb" font-family="Inter">LPC1768</text>
-      <g fill="#e2b74a">
-        <rect x="246" y="290" width="4" height="8"/><rect x="256" y="290" width="4" height="8"/><rect x="266" y="290" width="4" height="8"/><rect x="326" y="290" width="4" height="8"/><rect x="336" y="290" width="4" height="8"/>
-      </g>
-      <text x="236" y="322" font-size="12" fill="var(--blue)" font-family="Inter">ARM Cortex-M3 · UART</text>
-    </g>
-
-    <!-- conveyor -->
-    <g>
-      <rect x="400" y="262" width="220" height="16" rx="8" fill="#2a2f36"/>
-      <circle cx="410" cy="270" r="6" fill="#9aa3ae"/><circle cx="610" cy="270" r="6" fill="#9aa3ae"/>
-      <rect x="430" y="240" width="24" height="22" fill="#d9a066" stroke="#8a5a2b"/>
-      <rect x="560" y="236" width="26" height="26" fill="#d9a066" stroke="#8a5a2b" transform="rotate(14 573 249)"/>
-      <rect x="406" y="278" width="8" height="24" fill="#2a2f36"/><rect x="606" y="278" width="8" height="24" fill="#2a2f36"/>
-    </g>
-
-    <!-- robot arm -->
-    <g stroke="var(--blue)" stroke-width="2" stroke-linejoin="round">
-      <rect x="470" y="168" width="44" height="20" rx="4" fill="url(#metal)"/>
-      <path d="M478 168 L486 120 L506 120 L508 168Z" fill="url(#metal)"/>
-      <circle cx="496" cy="118" r="13" fill="#ff5a36"/>
-      <path d="M492 108 L548 62 L560 76 L502 126Z" fill="url(#metal)"/>
-      <circle cx="554" cy="68" r="10" fill="#ff5a36"/>
-      <path d="M552 60 L596 92 L588 104 L546 74Z" fill="url(#metal)"/>
-      <path d="M592 100 L590 150" fill="none" stroke-width="5"/>
-      <path d="M580 150 H600 L596 160 H584Z" fill="#111418"/>
-    </g>
-    <text x="440" y="206" font-size="12" fill="var(--blue)" font-family="Inter">ABB IRB120 · suction cup</text>
-    <path d="M590 162 L590 236" stroke="#ff5a36" stroke-dasharray="4 4" stroke-width="1.5"/>
-
-    <!-- control chart screen -->
-    <g>
-      <rect x="150" y="346" width="420" height="112" rx="10" fill="url(#scr)"/>
-      <path d="M176 374 H548" stroke="#ff8a6b" stroke-dasharray="6 5" stroke-width="1.5"/>
-      <path d="M176 438 H548" stroke="#ff8a6b" stroke-dasharray="6 5" stroke-width="1.5"/>
-      <path d="M176 406 H548" stroke="#5f86b8" stroke-width="1"/>
-      <text x="520" y="368" font-size="11" fill="#ffb19e" font-family="Inter">UCL</text>
-      <text x="520" y="452" font-size="11" fill="#ffb19e" font-family="Inter">LCL</text>
-      <text x="170" y="362" font-size="11" fill="#cfe3fb" font-family="Inter">temperature °C</text>
-      <path class="trace" d="M176 408 L196 402 L216 410 L236 398 L256 404 L276 412 L296 400 L316 406 L336 396 L356 404 L376 410 L396 394 L416 400 L436 388 L456 380 L476 366 L496 396 L516 404 L536 400" fill="none" stroke="#9fd0ff" stroke-width="2.5" stroke-linejoin="round"/>
-      <circle cx="476" cy="366" r="9" fill="none" stroke="#ff5a36" stroke-width="2.5"/>
-      <text x="384" y="367" font-size="11" fill="#ffb19e" font-family="Inter">out of control</text>
-    </g>
-  </svg>
-  </div>
-</div></header>
+<header class="hero" id="top" data-phase="loading">
+  <div class="hero-stage" id="heroStage" aria-hidden="true"></div>
+  <div class="hero-loader" role="progressbar" aria-label="Loading the robot" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><svg class="hero-ring" viewBox="-110 -110 220 220" aria-hidden="true"></svg><span class="hero-count">000</span><span class="hero-label">Loading</span></div>
+  <h1 class="hero-name">Rodrigo Fernández Coleto</h1>
+  <p class="hero-tag">I build the systems that produce industrial data – and I want to know what it says.</p>
+  <p class="hero-hint">Move the cursor</p>
+</header>
 
 <main>
-<section class="band" style="padding-block:0"><div class="wrap figs">
-  <div><strong>666</strong><span>automated tests in ferrite-scan</span></div>
-  <div><strong>25 kHz</strong><span>fan PWM with tachometer speed capture</span></div>
-  <div><strong>4</strong><span>robot stations simulated, suction cell run on a real IRB120</span></div>
-  <div><strong>28 min</strong><span>collision-free CNC milling cycle</span></div>
-</div></section>
+ <section class="intro sec">
+  <p class="lead">Final-year engineering student in Madrid. Looking for an industrial data &amp; analytics internship in 2027.</p>
+  <div class="cta"><a class="btn main" href="https://www.linkedin.com/in/rodrigo-fern%C3%A1ndez-coleto-b8820b282/" data-u="rodrigofernandezcoleto" data-d="gmail.com">Email me</a><a class="btn" href="Rodrigo_Fernandez_Coleto_CV.pdf" download>Download CV (PDF)</a></div>
+  <p class="big x2">Embedded controllers, PLCs, robot cells and control loops – and now the data they generate: statistics, process monitoring and machine learning.</p>
+  <p class="small">Electronic &amp; Industrial Automation Engineering · University of Alcalá</p>
+ </section>
 
-<section class="band" id="projects"><div class="wrap">
-  <div class="head"><h2>Projects I have built</h2><p>University and personal work, 2023–2026. Each card says what the system does and the problem that taught me the most.</p></div>
-  <div class="grid" id="built"></div>
-</div></section>
+ <section id="projects" class="projects">
+  <div class="sec head"><h2 class="x">Projects I have built</h2><p>University and personal work, 2023–2026. Each one shows what the system does and the problem that taught me the most.</p></div>
+  <section class="launch" id="p-cell" data-model="cell">
+   <div class="pin">
+    <div class="copy">
+     <h3 class="x name beat" data-at="0">Robotic pick-and-place cells</h3>
+     <ul class="tech beat" data-at="0"><li>ABB IRB120</li><li>RobotStudio</li><li>RAPID</li></ul>
+     <p class="status beat" data-at="0">Built · suction cell run on the real robot</p>
+     <p class="desc beat" data-at=".3">Four conveyor stations with a suction cup and a gripper. Sensors and the robot talk through I/O handshakes; in the last station each box arrives at a random angle, read as an analog signal and compensated by rotating the tool.</p>
+     <div class="hard beat" data-at=".55"><p class="hl"><i class="mk" aria-hidden="true"></i>The hard part</p><p>Finding out why a cell stopped: a configuration error (50027) caused by joint moves, fixed with linear moves, and a line sensor that had drifted out of place.</p></div>
+    </div>
+    <div class="stage" role="img" aria-label="A six-axis industrial robot with a suction cup takes graphite discs from a conveyor belt at a photoelectric sensor and stacks them on a vertical post." data-model="cell"></div>
+    <p class="fig beat" data-at=".3"><strong>4</strong><span>robot stations simulated, suction cell run on a real IRB120</span></p>
+    <figure class="clip beat" data-at=".7"><video src="irb120-suction.mp4" poster="irb120-suction.jpg" width="478" height="850" muted loop playsinline controls preload="none" aria-label="The suction station on the real IRB120 in the lab: the conveyor brings each disc to the sensor, and the robot picks it up and stacks it in the holder."></video><figcaption>The suction station on the real IRB120 in the lab: the conveyor brings each disc to the sensor, and the robot picks it up and stacks it in the holder.</figcaption></figure>
+   </div>
+  </section>
+  <section class="launch" id="p-greenhouse" data-model="greenhouse">
+   <div class="pin">
+    <div class="copy">
+     <h3 class="x name beat" data-at="0">Greenhouse monitoring &amp; control system</h3>
+     <ul class="tech beat" data-at="0"><li>Embedded C</li><li>ARM Cortex-M3</li><li>Keil µVision</li><li>UART</li></ul>
+     <p class="status beat" data-at="0">Built · running on the lab board</p>
+     <p class="desc beat" data-at=".3">Reads temperature (LM35) and water level through the ADC, opens a servo roof with hysteresis, drives a 4-wire fan at 25 kHz PWM with its speed measured from the tachometer, and sounds a DAC alarm. Set-points arrive over UART through a validated command parser; status goes out every second.</p>
+     <div class="hard beat" data-at=".55"><p class="hl"><i class="mk" aria-hidden="true"></i>The hard part</p><p>Making every reading physically believable: a tachometer period has to give a plausible rpm, and the ADC scaling has to match the sensor’s 10 mV/°C.</p></div>
+    </div>
+    <div class="stage" role="img" aria-label="An arched glass greenhouse with a servo-driven roof window, a fan in the end wall, an LM35 temperature sensor and a water tank, wired to an LPC1768 development board and an alarm speaker." data-model="greenhouse"></div>
+    <p class="fig beat" data-at=".3"><strong>25 kHz</strong><span>fan PWM with tachometer speed capture</span></p>
+   </div>
+  </section>
+  <section class="launch" id="p-rover" data-model="rover">
+   <div class="pin">
+    <div class="copy">
+     <h3 class="x name beat" data-at="0">Mobile robot with encoder odometry</h3>
+     <ul class="tech beat" data-at="0"><li>Embedded C</li><li>LPC1768</li><li>Keil µVision</li><li>Bluetooth</li></ul>
+     <p class="status beat" data-at="0">Built · team project, Digital Electronic Systems 2025/26</p>
+     <p class="desc beat" data-at=".3">Differential-drive robot on the same Mini-DK2 board: two DC motors through an L298N H-bridge, PWM for speed and GPIO for direction. A command string sent over Bluetooth sets the speed, distances and 90° turns, and the START button runs the list. Timers 2 and 3 count the wheel encoder pulses in hardware and stop each move by interrupt on the target count. The battery is read through a voltage divider into the ADC, and the DAC drives a speaker alarm.</p>
+     <div class="hard beat" data-at=".55"><p class="hl"><i class="mk" aria-hidden="true"></i>The hard part</p><p>The real robot did not match the theory: with equal PWM it drifted off a straight line, and inertia carried it past each target. Fixed with per-wheel balance factors, active braking and a pause between moves; motor noise on the battery reading was smoothed with a 50-sample moving average.</p></div>
+    </div>
+    <div class="stage" role="img" aria-label="A differential-drive robot with two geared DC motors, slotted encoder discs with fork sensors, an L298N driver, a battery holder and an LPC1768 board drives around a square marked on the floor." data-model="rover"></div>
+   </div>
+  </section>
+  <section class="launch" id="p-cnc" data-model="cnc">
+   <div class="pin">
+    <div class="copy">
+     <h3 class="x name beat" data-at="0">Robot kinematics &amp; CNC machining</h3>
+     <ul class="tech beat" data-at="0"><li>MATLAB</li><li>Robotics Toolbox</li><li>Inventor CAM</li></ul>
+     <p class="status beat" data-at="0">Built · Robotics and Production labs, 2026</p>
+     <p class="desc beat" data-at=".3">Forward and inverse kinematics of the ABB IRB120 with Denavit–Hartenberg parameters in MATLAB, and a CNC milling program for a part designed in Autodesk Inventor.</p>
+     <div class="hard beat" data-at=".55"><p class="hl"><i class="mk" aria-hidden="true"></i>The hard part</p><p>Getting a collision-free tool path: the final program runs a 28-minute cycle without collisions.</p></div>
+    </div>
+    <div class="stage" role="img" aria-label="The part I designed in the CAD-CAM practice, held in a vise while an end mill follows my real toolpath and leaves an orange line behind it." data-model="cnc"></div>
+    <p class="fig beat" data-at=".3"><strong>28 min</strong><span>collision-free CNC milling cycle</span></p>
+   </div>
+  </section>
 
-<section class="band deep" id="next"><div class="wrap">
-  <div class="head"><h2>Next builds</h2><p>Industrial-data projects planned for December 2026 to March 2027, in Python and SAS Viya for Learners. Each will get its code and a short write-up here when it is done.</p></div>
-  <div class="grid" id="planned"></div>
-  <div class="months" style="margin-top:22px"><span>Dec 2026</span><span>Jan 2027</span><span>Feb 2027</span><span>Mar 2027</span></div>
-</div></section>
+  <div class="more" id="more">
+   <div class="sec head"><h2 class="x">More builds</h2></div>
+   <article class="row" id="p-scanner" data-model="scanner">
+    <div class="stage" role="img" aria-label="Exploded view of a QFP-64 microcontroller on a small green board, with its silicon die and five translucent layers stacked above it while a scan plane sweeps through them." data-model="scanner"></div>
+    <div class="copy">
+     <h3 class="x name">ferrite-scan – firmware SBOM &amp; vulnerability scanner</h3>
+     <ul class="tech"><li>Python</li><li>CycloneDX 1.5</li><li>CVE data</li><li>666 tests</li></ul>
+     <p class="status">Built · documented in a written audit report</p>
+     <p class="fig"><strong>666</strong><span>automated tests in ferrite-scan</span></p>
+     <p class="desc">Inventories the third-party components inside an embedded firmware source tree and outputs a CycloneDX SBOM, matching each component against known vulnerabilities. No external dependencies.</p>
+     <div class="hard"><p class="hl"><i class="mk" aria-hidden="true"></i>The hard part</p><p>A component with 11 known CVEs was reported as “checked and clean”: the identifier it matched on and the version it read referred to different things. The output looked fine and was wrong.</p></div>
+    </div>
+   </article>
+   <article class="row" id="p-aero" data-model="aero">
+    <div class="stage" role="img" aria-label="Exploded view of a 2-DOF aero rig: a square base, a vertical post, a pivoting beam and two propellers inside cylindrical shrouds." data-model="aero"></div>
+    <div class="copy">
+     <h3 class="x name">Pendulum identification &amp; aero rig control</h3>
+     <ul class="tech"><li>MATLAB</li><li>Simulink</li><li>Arduino + IMU</li><li>Quanser Aero</li></ul>
+     <p class="status">Built · Control Engineering labs, 2024/25</p>
+     <p class="desc">Logged the swing of a real pendulum with an IMU read by an Arduino, brought the data into MATLAB and built the physical model in Simulink to see how closely it followed the measurement. Designed PIV control for the pitch and yaw axes of a Quanser Aero 2-DOF model, plus lead/lag and root-locus compensators.</p>
+     <div class="hard"><p class="hl"><i class="mk" aria-hidden="true"></i>The hard part</p><p>Judging a model by the data: the simulated swing is laid over the recorded one, and the gap shows what the physics left out.</p></div>
+    </div>
+   </article>
+   <article class="row" id="p-plc" data-model="plc">
+    <div class="stage" role="img" aria-label="Control panel with a DIN rail carrying a power supply, a PLC CPU and two I/O modules, next to a double-acting pneumatic cylinder with its 5/2 solenoid valve; the modules and the cylinder separate in the exploded view." data-model="plc"></div>
+    <div class="copy">
+     <h3 class="x name">PLC, electro-pneumatic &amp; motor control</h3>
+     <ul class="tech"><li>OMRON CJ1M</li><li>Ladder</li><li>SFC</li><li>Structured text</li></ul>
+     <p class="status">Built · Automation labs, 2024/25</p>
+     <p class="desc">PLC programs for an OMRON CJ1M in ladder, sequential function charts and structured text, including analog inputs and outputs. Hard-wired contactor control and power circuits, such as a two-speed Dahlander motor starter, and electro-pneumatic cylinder sequences.</p>
+     <div class="hard"><p class="hl"><i class="mk" aria-hidden="true"></i>The hard part</p><p>Designing sequences step by step: every transition needs a clear condition, and interlocks stop two speeds or two movements from firing at once.</p></div>
+    </div>
+   </article>
+   <article class="row" id="p-cpld" data-model="cpld">
+    <div class="stage" role="img" aria-label="Exploded view of a green CPLD development board: a TQFP chip marked CPLD, a one-digit seven-segment display, two push buttons, a crystal, a programming header and four aluminium stand-offs." data-model="cpld"></div>
+    <div class="copy">
+     <h3 class="x name">Digital design in VHDL</h3>
+     <ul class="tech"><li>VHDL</li><li>Intel Quartus</li><li>MAX II CPLD</li></ul>
+     <p class="status">Built · Digital Electronics labs, 2023/24</p>
+     <p class="desc">Flip-flops, a clock prescaler built from a counter and a comparator, a BCD counter with start/stop, comparators and a 7-segment display, simulated with waveforms and programmed onto an Intel MAX II CPLD.</p>
+     <div class="hard"><p class="hl"><i class="mk" aria-hidden="true"></i>The hard part</p><p>Dividing the board clock down to a count you can see, and proving each block in simulation before it goes onto the device.</p></div>
+    </div>
+   </article>
 
-<section class="band" id="experience"><div class="wrap">
-  <div class="head"><h2>Experience</h2><p>Degree at the University of Alcalá alongside work since 2022.</p></div>
-  <div class="years"><div></div><div><span>2022</span><span>2023</span><span>2024</span><span>2025</span><span>2026</span><span>2027</span><span>2028</span></div></div>
-  <div class="tl" id="tl"></div>
-</div></section>
-
-<section class="band" style="padding-top:0"><div class="wrap">
-  <div class="head"><h2>Skills and certificates</h2></div>
-  <div class="skills">
-    <div><h3>Data and control</h3><ul><li>Python, MATLAB, Simulink</li><li>Root-locus, lead/lag and Z-domain control design; system identification</li><li>Excel (advanced), Power BI (basic)</li></ul></div>
-    <div><h3>Automation, embedded, CAD</h3><ul><li>OMRON PLC (ladder, SFC, structured text), electro-pneumatics, motor control</li><li>C on ARM Cortex-M (Keil µVision), VHDL (Quartus), Arduino</li><li>ABB RobotStudio (RAPID)</li><li>Inventor CAM, SolidWorks, AutoCAD, LTspice</li></ul></div>
-    <div><h3>Certificates</h3><ul><li>Microsoft AI-900 Azure AI Fundamentals (2025)</li><li>MathWorks MATLAB Fundamentals (2024)</li><li>HarvardX Data Science with Python (CS109x)</li><li>McKinsey Forward Program (2025) · Cambridge B2 First</li></ul></div>
   </div>
-</div></section>
+ </section>
 
+ <section id="next" class="sec nextb">
+  <div class="head"><h2 class="x">Next builds</h2><p>Industrial-data projects planned for December 2026 to March 2027, in Python and SAS Viya for Learners. Each will get its code and a short write-up here when it is done.</p></div>
+  <div class="plist">
+   <div class="phead" aria-hidden="true"><span></span><div class="months"><span>Dec 2026</span><span>Jan 2027</span><span>Feb 2027</span><span>Mar 2027</span></div></div>
+   <article class="prow">
+    <div class="ptxt">
+     <div class="ph"><h3 class="x name">Fault detection on the Tennessee Eastman process</h3><span class="tag">Planned</span></div>
+     <ul class="tech"><li>Python</li><li>PCA</li><li>T² / SPE charts</li><li>SAS Viya</li></ul>
+     <p class="desc">The standard chemical-plant benchmark: 52 sensors and 20 fault types. Monitor it with PCA control charts, classify faults, and use contribution plots to point at the physical variable that went wrong.</p>
+     <p class="shows"><b>Shows:</b> reading process data, statistical process control, and linking an anomaly to its physical cause.</p>
+    </div>
+    <div class="pwin"><p class="wl">Planned window</p><div class="track" aria-hidden="true"><b style="left:25%"></b><b style="left:50%"></b><b style="left:75%"></b><i style="left:0%;width:40%"></i></div></div>
+   </article>
+   <article class="prow">
+    <div class="ptxt">
+     <div class="ph"><h3 class="x name">Predictive maintenance with physical features</h3><span class="tag">Planned</span></div>
+     <ul class="tech"><li>Python</li><li>scikit-learn</li><li>AI4I 2020 dataset</li></ul>
+     <p class="desc">Predict machine failures from air and process temperature, speed, torque and tool wear – with features built from physics: mechanical power and temperature difference.</p>
+     <p class="shows"><b>Shows:</b> that a feature with physical meaning beats a black box, and explaining a model to an engineer.</p>
+    </div>
+    <div class="pwin"><p class="wl">Planned window</p><div class="track" aria-hidden="true"><b style="left:25%"></b><b style="left:50%"></b><b style="left:75%"></b><i style="left:15%;width:25%"></i></div></div>
+   </article>
+   <article class="prow">
+    <div class="ptxt">
+     <div class="ph"><h3 class="x name">Greenhouse data loop</h3><span class="tag">Planned</span></div>
+     <ul class="tech"><li>LPC1768</li><li>UART logging</li><li>Python</li><li>EWMA</li></ul>
+     <p class="desc">Log my own greenhouse controller over UART, build control charts for temperature and fan speed, and detect fan wear from the rpm-versus-duty relationship.</p>
+     <p class="shows"><b>Shows:</b> the full chain from sensor to insight on hardware I built myself.</p>
+    </div>
+    <div class="pwin"><p class="wl">Planned window</p><div class="track" aria-hidden="true"><b style="left:25%"></b><b style="left:50%"></b><b style="left:75%"></b><i style="left:40%;width:30%"></i></div></div>
+   </article>
+   <article class="prow">
+    <div class="ptxt">
+     <div class="ph"><h3 class="x name">Maintenance assistant for operators</h3><span class="tag">Planned</span></div>
+     <ul class="tech"><li>Python</li><li>LLM</li><li>Retrieval</li><li>Tool use</li></ul>
+     <p class="desc">An assistant that answers questions such as “why did line 2 lose yield last week?” by querying the plant data and retrieving the relevant equipment manual pages.</p>
+     <p class="shows"><b>Shows:</b> building an AI application on top of real process data, with answers that cite their source.</p>
+    </div>
+    <div class="pwin"><p class="wl">Planned window</p><div class="track" aria-hidden="true"><b style="left:25%"></b><b style="left:50%"></b><b style="left:75%"></b><i style="left:65%;width:35%"></i></div></div>
+   </article>
+
+  </div>
+ </section>
+
+ <section id="experience" class="sec exp">
+  <div class="head"><h2 class="x">Experience</h2><p>Degree at the University of Alcalá alongside work since 2022.</p></div>
+  <div class="years" aria-hidden="true"><div></div><div><span>2022</span><span>2023</span><span>2024</span><span>2025</span><span>2026</span><span>2027</span><span>2028</span></div></div>
+  <div class="tl">
+   <div class="trow"><div><b>B.Sc. Electronic &amp; Industrial Automation Eng.</b><small>University of Alcalá · graduating 2027</small></div><div class="trk"><i class="deg" style="left:0.0000%;width:91.6020%"></i></div></div>
+   <div class="trow"><div><b>Private tutor</b><small>Maths, Physics, Chemistry, Programming</small></div><div class="trk"><i class="" style="left:11.0908%;width:38.9320%"></i></div></div>
+   <div class="trow"><div><b>Sales associate</b><small>C&amp;A, part-time</small></div><div class="trk"><i class="" style="left:29.1191%;width:16.7047%"></i></div></div>
+   <div class="trow"><div><b>Freelance 3D designer &amp; web developer</b><small>Fiverr</small></div><div class="trk"><i class="" style="left:44.4546%;width:8.2611%"></i></div></div>
+   <div class="trow"><div><b>Tech Camp (MuleSoft)</b><small>Deloitte</small></div><div class="trk"><i class="" style="left:52.7157%;width:4.1990%"></i></div></div>
+  </div>
+ </section>
+
+ <section class="sec skillsec">
+  <div class="head"><h2 class="x">Skills and certificates</h2></div>
+  <div class="skills">
+   <div><h3>Data and control</h3><ul><li>Python, MATLAB, Simulink</li><li>Root-locus, lead/lag and Z-domain control design; system identification</li><li>Excel (advanced), Power BI (basic)</li></ul></div>
+   <div><h3>Automation, embedded, CAD</h3><ul><li>OMRON PLC (ladder, SFC, structured text), electro-pneumatics, motor control</li><li>C on ARM Cortex-M (Keil µVision), VHDL (Quartus), Arduino</li><li>ABB RobotStudio (RAPID)</li><li>Inventor CAM, SolidWorks, AutoCAD, LTspice</li></ul></div>
+   <div><h3>Certificates</h3><ul><li>Microsoft AI-900 Azure AI Fundamentals (2025)</li><li>MathWorks MATLAB Fundamentals (2024)</li><li>HarvardX Data Science with Python (CS109x)</li><li>McKinsey Forward Program (2025) · Cambridge B2 First</li></ul></div>
+  </div>
+ </section>
 </main>
 
-<footer class="band" id="contact"><div class="wrap">
-  <h2>Let’s talk</h2>
-  <div class="c">
-    <a class="btn main" href="https://www.linkedin.com/in/rodrigo-fern%C3%A1ndez-coleto-b8820b282/" data-u="rodrigofernandezcoleto" data-d="gmail.com">Email me</a>
-    <a class="btn" href="https://www.linkedin.com/in/rodrigo-fern%C3%A1ndez-coleto-b8820b282/" rel="noopener">LinkedIn</a>
-    <a class="btn" href="https://www.linkedin.com/in/rodrigo-fern%C3%A1ndez-coleto-b8820b282/" data-p="+34 640|875 100">Phone</a>
-    <a class="btn" href="Rodrigo_Fernandez_Coleto_CV.pdf" download>CV (PDF)</a>
-  </div>
-  <small>Madrid, Spain · Spanish (native), English (professional), Italian and German (basic) · <a href="privacy.html">Privacy &amp; legal notice</a></small>
-</div></footer>
-
-<script>{
-const built=[
- {t:"Robotic pick-and-place cells",m:["ABB IRB120","RobotStudio","RAPID","Team of 2"],
-  d:"Four conveyor stations with a suction cup and a gripper. Sensors and the robot talk through I/O handshakes; in the last station each box arrives at a random angle, read as an analog signal and compensated by rotating the tool.",
-  h:"Finding out why a cell stopped: a configuration error (50027) caused by joint moves, fixed with linear moves, and a line sensor that had drifted out of place.",s:"Built · suction cell run on the real robot",
-  v:{src:"irb120-suction.mp4",poster:"irb120-suction.jpg",cap:"The suction station on the real IRB120 in the lab: the conveyor brings each disc to the sensor, and the robot picks it up and stacks it in the holder."}},
- {t:"Greenhouse monitoring & control system",m:["Embedded C","ARM Cortex-M3","Keil µVision","UART"],
-  d:"Reads temperature (LM35) and water level through the ADC, opens a servo roof with hysteresis, drives a 4-wire fan at 25 kHz PWM with its speed measured from the tachometer, and sounds a DAC alarm. Set-points arrive over UART through a validated command parser; status goes out every second.",
-  h:"Making every reading physically believable: a tachometer period has to give a plausible rpm, and the ADC scaling has to match the sensor’s 10 mV/°C.",s:"Built · running on the lab board"},
- {t:"Mobile robot with encoder odometry",m:["Embedded C","LPC1768","Keil µVision","Bluetooth"],
-  d:"Differential-drive robot on the same Mini-DK2 board: two DC motors through an L298N H-bridge, PWM for speed and GPIO for direction. A command string sent over Bluetooth sets the speed, distances and 90° turns, and the START button runs the list. Timers 2 and 3 count the wheel encoder pulses in hardware and stop each move by interrupt on the target count. The battery is read through a voltage divider into the ADC, and the DAC drives a speaker alarm.",
-  h:"The real robot did not match the theory: with equal PWM it drifted off a straight line, and inertia carried it past each target. Fixed with per-wheel balance factors, active braking and a pause between moves; motor noise on the battery reading was smoothed with a 50-sample moving average.",s:"Built · team project, Digital Electronic Systems 2025/26"},
- {t:"ferrite-scan – firmware SBOM & vulnerability scanner",m:["Python","CycloneDX 1.5","CVE data","666 tests"],
-  d:"Inventories the third-party components inside an embedded firmware source tree and outputs a CycloneDX SBOM, matching each component against known vulnerabilities. No external dependencies.",
-  h:"A component with 11 known CVEs was reported as “checked and clean”: the identifier it matched on and the version it read referred to different things. The output looked fine and was wrong.",s:"Built · documented in a written audit report"},
- {t:"Pendulum identification & aero rig control",m:["MATLAB","Simulink","Arduino + IMU","Quanser Aero"],
-  d:"Logged the swing of a real pendulum with an IMU read by an Arduino, brought the data into MATLAB and built the physical model in Simulink to see how closely it followed the measurement. Designed PIV control for the pitch and yaw axes of a Quanser Aero 2-DOF model, plus lead/lag and root-locus compensators.",
-  h:"Judging a model by the data: the simulated swing is laid over the recorded one, and the gap shows what the physics left out.",s:"Built · Control Engineering labs, 2024/25"},
- {t:"PLC, electro-pneumatic & motor control",m:["OMRON CJ1M","Ladder","SFC","Structured text"],
-  d:"PLC programs for an OMRON CJ1M in ladder, sequential function charts and structured text, including analog inputs and outputs. Hard-wired contactor control and power circuits, such as a two-speed Dahlander motor starter, and electro-pneumatic cylinder sequences.",
-  h:"Designing sequences step by step: every transition needs a clear condition, and interlocks stop two speeds or two movements from firing at once.",s:"Built · Automation labs, 2024/25"},
- {t:"Digital design in VHDL",m:["VHDL","Intel Quartus","MAX II CPLD"],
-  d:"Flip-flops, a clock prescaler built from a counter and a comparator, a BCD counter with start/stop, comparators and a 7-segment display, simulated with waveforms and programmed onto an Intel MAX II CPLD.",
-  h:"Dividing the board clock down to a count you can see, and proving each block in simulation before it goes onto the device.",s:"Built · Digital Electronics labs, 2023/24"},
- {t:"Robot kinematics & CNC machining",m:["MATLAB","Robotics Toolbox","Inventor CAM"],
-  d:"Forward and inverse kinematics of the ABB IRB120 with Denavit–Hartenberg parameters in MATLAB, and a CNC milling program for a part designed in Autodesk Inventor.",
-  h:"Getting a collision-free tool path: the final program runs a 28-minute cycle without collisions.",s:"Built · Robotics and Production labs, 2026"}
-];
-const planned=[
- {t:"Fault detection on the Tennessee Eastman process",m:["Python","PCA","T² / SPE charts","SAS Viya"],
-  d:"The standard chemical-plant benchmark: 52 sensors and 20 fault types. Monitor it with PCA control charts, classify faults, and use contribution plots to point at the physical variable that went wrong.",
-  h:"<b>Shows:</b> reading process data, statistical process control, and linking an anomaly to its physical cause.",a:0,w:40},
- {t:"Predictive maintenance with physical features",m:["Python","scikit-learn","AI4I 2020 dataset"],
-  d:"Predict machine failures from air and process temperature, speed, torque and tool wear – with features built from physics: mechanical power and temperature difference.",
-  h:"<b>Shows:</b> that a feature with physical meaning beats a black box, and explaining a model to an engineer.",a:15,w:25},
- {t:"Greenhouse data loop",m:["LPC1768","UART logging","Python","EWMA"],
-  d:"Log my own greenhouse controller over UART, build control charts for temperature and fan speed, and detect fan wear from the rpm-versus-duty relationship.",
-  h:"<b>Shows:</b> the full chain from sensor to insight on hardware I built myself.",a:40,w:30},
- {t:"Maintenance assistant for operators",m:["Python","LLM","Retrieval","Tool use"],
-  d:"An assistant that answers questions such as “why did line 2 lose yield last week?” by querying the plant data and retrieving the relevant equipment manual pages.",
-  h:"<b>Shows:</b> building an AI application on top of real process data, with answers that cite their source.",a:65,w:35}
-];
-const tl=[
- {b:"B.Sc. Electronic & Industrial Automation Eng.",s:"University of Alcalá · graduating 2027",a:"2022-01",e:"2027-07",hot:1},
- {b:"Private tutor",s:"Maths, Physics, Chemistry, Programming",a:"2022-09",e:"2025-01"},
- {b:"Sales associate",s:"C&A, part-time",a:"2023-10",e:"2024-10"},
- {b:"Freelance 3D designer & web developer",s:"Fiverr",a:"2024-09",e:"2025-03"},
- {b:"Tech Camp (MuleSoft)",s:"Deloitte",a:"2025-03",e:"2025-06"}
-];
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const chips=m=>`<div class="meta">${m.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`;
-const body=p=>`<h3>${esc(p.t)}</h3>${chips(p.m)}<p>${esc(p.d)}</p><p class="hard"><b>The hard part:</b> ${esc(p.h)}</p><div class="status">${esc(p.s)}</div>`;
-const clip=v=>`<figure class="clip"><video src="${v.src}" poster="${v.poster}" width="478" height="850" muted loop playsinline controls preload="none" aria-label="${esc(v.cap)}"></video><figcaption>${esc(v.cap)}</figcaption></figure>`;
-document.getElementById("built").innerHTML=built.map(p=>p.v?`<article class="card has-vid"><div class="txt">${body(p)}</div>${clip(p.v)}</article>`:`<article class="card">${body(p)}</article>`).join("");
-// project videos play muted while on screen; a video the visitor pauses stays paused. Nothing plays with "reduce motion" on.
-if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&"IntersectionObserver" in window){
-  const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){if(!v._held)v.play().catch(()=>{})}else if(!v.paused){v._auto=1;v.pause()}}),{threshold:.5});
-  document.querySelectorAll(".clip video").forEach(v=>{v.addEventListener("pause",()=>{if(!v._auto)v._held=1;v._auto=0});v.addEventListener("play",()=>{v._held=0});io.observe(v)});
-}
-document.getElementById("planned").innerHTML=planned.map(p=>`<article class="card"><span class="pill">Planned</span><h3>${esc(p.t)}</h3>${chips(p.m)}<p>${esc(p.d)}</p><p class="hard">${p.h}</p><div class="plan">Planned window</div><div class="track"><i style="left:${p.a}%;width:${p.w}%"></i></div></article>`).join("");
-const t0=new Date(2022,0,1).getTime(),t1=new Date(2028,0,1).getTime();
-const pos=s=>{const[y,m]=s.split("-").map(Number);return (new Date(y,m-1,1).getTime()-t0)/(t1-t0)*100};
-document.getElementById("tl").innerHTML=tl.map(r=>{const a=pos(r.a),e=pos(r.e);return `<div class="row"><div><b>${esc(r.b)}</b><small>${esc(r.s)}</small></div><div class="bar"><i class="${r.hot?"hot":""}" style="left:${a}%;width:${e-a}%"></i></div></div>`}).join("");
-// contact details are put together here so that address-harvesting bots do not find them in the HTML
-document.querySelectorAll("[data-u]").forEach(a=>{const e=a.dataset.u+"@"+a.dataset.d;a.href="mailto:"+e;a.textContent=e});
-document.querySelectorAll("[data-p]").forEach(a=>{const p=a.dataset.p.replace("|"," ");a.href="tel:"+p.replace(/\s/g,"");a.textContent=p});
-}</script>
+<footer class="sec" id="contact">
+  <h2 class="x lets">Let’s talk</h2>
+  <ul class="clist">
+    <li><a class="mail" href="https://www.linkedin.com/in/rodrigo-fern%C3%A1ndez-coleto-b8820b282/" data-u="rodrigofernandezcoleto" data-d="gmail.com" data-show>Email me</a></li>
+    <li><a href="https://www.linkedin.com/in/rodrigo-fern%C3%A1ndez-coleto-b8820b282/" data-p="+34 640|875 100">Phone</a></li>
+    <li><a href="https://www.linkedin.com/in/rodrigo-fern%C3%A1ndez-coleto-b8820b282/" rel="noopener">LinkedIn</a></li>
+    <li><a href="Rodrigo_Fernandez_Coleto_CV.pdf" download>CV (PDF)</a></li>
+  </ul>
+  <p class="langs">Madrid, Spain · Spanish (native), English (professional), Italian and German (basic) · <a href="privacy.html">Privacy &amp; legal notice</a></p>
+</footer>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
-<script type="module">
-// Hero: a small 3D production cell. If WebGL or the library is not available, the SVG illustration stays.
-// With "reduce motion" switched on the camera stays still; the Pause button stops the scene for everyone.
-const art=document.querySelector(".art"),stage=document.getElementById("stage"),hudParts=document.getElementById("hudParts"),pauseBtn=document.getElementById("pause");
-const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
-const webgl=()=>{try{const c=document.createElement("canvas");return !!(c.getContext("webgl2")||c.getContext("webgl"))}catch(e){return false}};
-async function start(){
-  if(!webgl())return;
-  try{
-    const [THREE,{RoundedBoxGeometry},{RoomEnvironment}]=await Promise.all([import("three"),import("three/addons/geometries/RoundedBoxGeometry.js"),import("three/addons/environments/RoomEnvironment.js")]);
-    cell(THREE,RoundedBoxGeometry,RoomEnvironment);
-  }catch(e){console.warn("3D hero not available, keeping the illustration.",e)}
-}
-if(document.readyState==="complete")start();else addEventListener("load",start,{once:true});
-
-function cell(THREE,RBox,RoomEnv){
-const V=THREE.Vector3,PI=Math.PI;
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:"high-performance"});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
-stage.appendChild(renderer.domElement);
-const scene=new THREE.Scene();
-scene.fog=new THREE.Fog(0x0b1420,13,26);
-const pmrem=new THREE.PMREMGenerator(renderer);
-scene.environment=pmrem.fromScene(new RoomEnv(),.04).texture;pmrem.dispose();
-scene.environmentIntensity=.45;
-const camera=new THREE.PerspectiveCamera(30,1,.1,60);
-
-// lights
-scene.add(new THREE.HemisphereLight(0xa9c8ff,0x0b1420,1.1));
-const key=new THREE.DirectionalLight(0xfff4e8,2.6);key.position.set(3.5,7,4.5);key.castShadow=true;
-key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-4.4,right:4.4,top:4.4,bottom:-4.4,near:1,far:20});
-key.shadow.camera.updateProjectionMatrix();key.shadow.bias=-.0004;key.shadow.normalBias=.02;key.shadow.radius=3;
-scene.add(key);
-const rim=new THREE.DirectionalLight(0x7fb0f0,2.2);rim.position.set(-5,3.5,-6);scene.add(rim);
-const warm=new THREE.PointLight(0xff5a36,5,7,2);warm.position.set(-.6,1.6,1.7);scene.add(warm);
-
-// helpers and materials
-const tex=(w,h,draw)=>{const c=document.createElement("canvas");c.width=w;c.height=h;draw(c.getContext("2d"),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t};
-const M=(color,o)=>new THREE.MeshStandardMaterial({color,roughness:.55,metalness:.1,...o});
-const white=M(0xeef2f6,{roughness:.32}),dark=M(0x1d2738,{roughness:.45,metalness:.5}),steel=M(0x9aa6b8,{roughness:.28,metalness:.85}),
-  orange=M(0xff5a36,{roughness:.4,emissive:0xff3a10,emissiveIntensity:.18}),card=M(0xd18a52,{roughness:.8}),tape=M(0xeccb9c,{roughness:.6}),
-  plat=M(0x111e31,{roughness:.85,metalness:.25}),leaf=M(0x5fbf7c,{roughness:.6,flatShading:true,emissive:0x0e3a1c,emissiveIntensity:.6}),
-  soil=M(0x3a2a22,{roughness:1}),plastic=M(0x2f5f9e,{roughness:.5});
-const glass=new THREE.MeshStandardMaterial({color:0xa8d4ff,roughness:.05,metalness:.1,transparent:true,opacity:.13,depthWrite:false,side:THREE.DoubleSide});
-const lineMat=new THREE.LineBasicMaterial({color:0x8fc0ff,transparent:true,opacity:.85});
-const glowMat=c=>new THREE.MeshBasicMaterial({color:c,toneMapped:false});
-const at=(o,x,y,z)=>{o.position.set(x,y,z);return o};
-const add=(geo,mat,parent,x=0,y=0,z=0,shadow=true)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=shadow;m.receiveShadow=true;parent.add(m);return m};
-const world=new THREE.Group();scene.add(world);
-
-// platform with a grid, a glowing rim and a soft glow underneath
-add(new RBox(6.8,.32,4.6,4,.14),plat,world,0,-.16,0,false);
-const grid=tex(512,512,(g,w)=>{g.fillStyle="#12213a";g.fillRect(0,0,w,w);g.strokeStyle="rgba(127,176,240,.18)";g.lineWidth=2;for(let i=0;i<=w;i+=32){g.beginPath();g.moveTo(i,0);g.lineTo(i,w);g.moveTo(0,i);g.lineTo(w,i);g.stroke()}});
-grid.wrapS=grid.wrapT=THREE.RepeatWrapping;grid.repeat.set(3.3,2.2);grid.anisotropy=renderer.capabilities.getMaxAnisotropy();
-add(new THREE.PlaneGeometry(6.6,4.4),M(0xffffff,{map:grid,roughness:.9,metalness:0}),world,0,.003,0,false).rotation.x=-PI/2;
-world.add(at(new THREE.Mesh(new RBox(6.84,.03,4.64,2,.015),glowMat(0x7fb0f0)),0,-.05,0));
-const halo=tex(256,256,(g,w)=>{const r=g.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);r.addColorStop(0,"rgba(90,150,240,.5)");r.addColorStop(1,"rgba(90,150,240,0)");g.fillStyle=r;g.fillRect(0,0,w,w)});
-const under=new THREE.Mesh(new THREE.PlaneGeometry(9.5,7),new THREE.MeshBasicMaterial({map:halo,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));
-under.rotation.x=-PI/2;under.position.y=-.4;world.add(under);
-
-// layout
-const RX=.55,RZ=-.35;                         // robot base
-const CZ=.62,CX0=-2.95,CX1=-.25,BT=.56,BW=.7; // conveyor: z, start, end, belt top, width
-const BS=.34,BH=.28,PX=-.6;                   // box size, pick position
-const PAL=new V(1.8,0,.62),PT=.17;             // pallet centre and top
-const T=5.6,VB=.3,LIFT=.42;                   // cycle time, belt speed, lift height
-
-// conveyor
-const conv=new THREE.Group();world.add(conv);
-const L=CX1-CX0,CXm=(CX0+CX1)/2;
-const beltTex=tex(64,32,(g,w,h)=>{g.fillStyle="#1a222e";g.fillRect(0,0,w,h);g.fillStyle="#2c3849";g.fillRect(0,0,16,h)});
-beltTex.wrapS=THREE.RepeatWrapping;beltTex.repeat.set(L/.25,1);
-add(new THREE.BoxGeometry(L,.05,BW),M(0xffffff,{map:beltTex,roughness:.9}),conv,CXm,BT-.025,CZ);
-for(const s of[-1,1])add(new THREE.BoxGeometry(L+.12,.12,.05),steel,conv,CXm,BT-.02,CZ+s*(BW/2+.03));
-for(const x of[CX0+.15,CX1-.15])for(const s of[-1,1])add(new THREE.BoxGeometry(.07,BT-.08,.07),dark,conv,x,(BT-.08)/2,CZ+s*(BW/2-.02));
-for(const x of[CX0,CX1])add(new THREE.CylinderGeometry(.06,.06,BW,20),steel,conv,x,BT-.06,CZ).rotation.x=PI/2;
-add(new THREE.BoxGeometry(.05,.1,BW+.1),orange,conv,PX+BS/2+.035,BT+.05,CZ);              // end stop
-add(new THREE.BoxGeometry(.08,.1,.07),dark,conv,PX,BT+.1,CZ+BW/2+.07);                      // photo-eye
-add(new THREE.BoxGeometry(.08,.1,.04),dark,conv,PX,BT+.1,CZ-BW/2-.06);                      // reflector
-const beam=add(new THREE.BoxGeometry(.012,.012,BW+.1),new THREE.MeshBasicMaterial({color:0xff5a36,transparent:true,opacity:.4,depthWrite:false,toneMapped:false}),conv,PX,BT+.1,CZ,false);
-const eye=add(new THREE.SphereGeometry(.02,12,8),glowMat(0x5fbf7c),conv,PX,BT+.17,CZ+BW/2+.07,false);
-
-// pallet (2 x 2 places)
-const pal=new THREE.Group();pal.position.copy(PAL);world.add(pal);
-for(const x of[-.36,0,.36])add(new THREE.BoxGeometry(.12,.1,.92),plastic,pal,x,.05,0);
-for(let i=-2;i<=2;i++)add(new THREE.BoxGeometry(.92,.04,.15),plastic,pal,0,.15,i*.19);
-const SL=[0,1,2,3].map(k=>new V(PAL.x+(k&1?.2:-.2),PT+BH,PAL.z+(k&2?.2:-.2))),SLu=SL.map(v=>v.clone().setY(v.y+LIFT));
-
-// robot arm (six-axis look, solved here as base + shoulder + elbow + wrist kept vertical)
-const H0=.8,A2=1.02,A3=.94,DT=.34;
-const robot=new THREE.Group();robot.position.set(RX,0,RZ);world.add(robot);
-add(new THREE.CylinderGeometry(.44,.5,.14,48),dark,robot,0,.07,0);
-add(new THREE.CylinderGeometry(.33,.38,.3,48),white,robot,0,.29,0);
-const j1=new THREE.Group();j1.position.y=.44;robot.add(j1);
-add(new THREE.CylinderGeometry(.31,.33,.14,48),white,j1,0,.07,0);
-add(new THREE.TorusGeometry(.325,.02,10,56),orange,j1,0,.145,0).rotation.x=PI/2;
-add(new RBox(.46,.42,.56,3,.1),white,j1,-.04,.34,0);
-const j2=new THREE.Group();j2.position.y=H0-.44;j1.add(j2);
-const cap=(r,len,mat,parent,z=0)=>{const m=add(new THREE.CylinderGeometry(r,r,len,40),mat,parent,0,0,z);m.rotation.x=PI/2;return m};
-cap(.2,.6,dark,j2);cap(.215,.04,orange,j2,.31);cap(.215,.04,orange,j2,-.31);
-add(new RBox(A2+.1,.26,.3,3,.09),white,j2,A2/2,0,0);
-const j3=new THREE.Group();j3.position.x=A2;j2.add(j3);
-cap(.16,.46,dark,j3);cap(.17,.03,orange,j3,.235);cap(.17,.03,orange,j3,-.235);
-add(new RBox(A3,.19,.22,3,.07),white,j3,A3/2,0,0);
-add(new RBox(.32,.25,.27,3,.08),white,j3,.1,.04,0);
-const j5=new THREE.Group();j5.position.x=A3;j3.add(j5);
-cap(.1,.26,dark,j5);
-add(new THREE.CylinderGeometry(.045,.045,DT-.06,20),steel,j5,(DT-.06)/2,0,0).rotation.z=PI/2;
-add(new THREE.CylinderGeometry(.05,.1,.07,28),dark,j5,DT-.035,0,0).rotation.z=PI/2;
-const vac=add(new THREE.SphereGeometry(.03,12,8),glowMat(0x334155),j5,.13,.075,0,false);
-function ik(p){ // tool tip at p, tool pointing straight down
-  const dx=p.x-RX,dz=p.z-RZ,r=Math.hypot(dx,dz),z=p.y+DT-H0,D=Math.min(Math.hypot(r,z),(A2+A3)*.999);
-  const a=Math.acos((A2*A2+D*D-A3*A3)/(2*A2*D)),b=Math.acos((A2*A2+A3*A3-D*D)/(2*A2*A3));
-  const q2=Math.atan2(z,r)+a,q3=-(PI-b);
-  j1.rotation.y=Math.atan2(-dz,dx);j2.rotation.z=q2;j3.rotation.z=q3;j5.rotation.z=-PI/2-(q2+q3);
-}
-const ease=s=>s<=0?0:s>=1?1:s*s*(3-2*s);
-const yawOf=p=>Math.atan2(-(p.z-RZ),p.x-RX);
-const transfer=(p,q,s,o)=>{ // joint-like move: interpolate angle, reach and height around the base
-  const a0=Math.atan2(p.z-RZ,p.x-RX),a1=Math.atan2(q.z-RZ,q.x-RX),r0=Math.hypot(p.x-RX,p.z-RZ),r1=Math.hypot(q.x-RX,q.z-RZ);
-  const da=Math.atan2(Math.sin(a1-a0),Math.cos(a1-a0)),e=ease(s),a=a0+da*e,r=r0+(r1-r0)*e;
-  return o.set(RX+r*Math.cos(a),p.y+(q.y-p.y)*e+Math.sin(PI*e)*.18,RZ+r*Math.sin(a));
-};
-const lin=(p,q,s,o)=>o.copy(p).lerp(q,ease(s));
-const P=new V(PX,BT+BH,CZ),Pu=P.clone().setY(P.y+LIFT),yawP=yawOf(P);
-const k4=n=>((n%4)+4)%4;
-const TA=1.3,TG=1.85,TR=4.42,TRAVEL=(PX-(CX0+.3))/VB;
-function tip(g,o){
-  const n=Math.floor(g/T),u=g-n*T,Q=SL[k4(n)],Qu=SLu[k4(n)];
-  if(u<1.3)return transfer(SLu[k4(n-1)],Pu,u/1.3,o);
-  if(u<1.75)return lin(Pu,P,(u-1.3)/.45,o);
-  if(u<2)return o.copy(P);
-  if(u<2.45)return lin(P,Pu,(u-2)/.45,o);
-  if(u<3.85)return transfer(Pu,Qu,(u-2.45)/1.4,o);
-  if(u<4.3)return lin(Qu,Q,(u-3.85)/.45,o);
-  if(u<4.55)return o.copy(Q);
-  if(u<5)return lin(Q,Qu,(u-4.55)/.45,o);
-  return o.copy(Qu);
-}
-
-// boxes: each one's position is a function of time, so the loop never drifts
-const boxGeo=new RBox(BS,BH,BS,3,.03),tapeGeo=new THREE.BoxGeometry(.08,.006,BS+.006);
-const pool=[...Array(8)].map(()=>{const b=new THREE.Group();add(boxGeo,card,b);add(tapeGeo,tape,b,0,BH/2,0,false);b.visible=false;world.add(b);return b});
-const tmp=new V();
-function boxes(g){
-  for(const b of pool)b.visible=false;
-  let atPick=false;
-  for(let n=Math.floor((g-TR-3*T-.7)/T);n<=Math.ceil((g+TRAVEL)/T);n++){
-    const b=pool[((n%8)+8)%8],ta=n*T+TA,tg=n*T+TG,tr=n*T+TR;let s=1;
-    if(g<ta-TRAVEL||g>tr+3*T+.7)continue;
-    if(g<tg){const x=Math.min(PX,PX-VB*(ta-g));b.position.set(x,BT+BH/2,CZ);b.rotation.y=0;s=Math.min(1,(g-ta+TRAVEL)/.5);if(x>PX-.2)atPick=true}
-    else if(g<tr){tip(g,tmp);b.position.set(tmp.x,tmp.y-BH/2,tmp.z);b.rotation.y=yawOf(tmp)-yawP}
-    else{const Q=SL[k4(n)];b.position.set(Q.x,Q.y-BH/2,Q.z);b.rotation.y=yawOf(Q)-yawP;s=1-ease((g-tr-3*T)/.7)}
-    b.visible=s>.01;b.scale.setScalar(Math.max(s,.001));
-  }
-  return atPick;
-}
-
-// greenhouse with plants, a roof vent and a fan
-const gh=new THREE.Group();gh.position.set(-1.75,0,-1.2);world.add(gh);
-const GW=2.1,GD=1.3,WH=.78,RH=.5,y0=.16,y1=y0+WH,y2=y1+RH;
-add(new RBox(GW+.08,.16,GD+.08,2,.04),dark,gh,0,.08,0);
-add(new THREE.BoxGeometry(GW-.1,.04,GD-.1),soil,gh,0,.17,0,false);
-const plants=[];
-for(let i=0;i<6;i++)for(let j=0;j<3;j++){
-  const p=new THREE.Group();p.position.set(-GW/2+.28+i*.31,y0+.04,-.36+j*.36);gh.add(p);
-  const h=.12+Math.random()*.12;
-  add(new THREE.CylinderGeometry(.012,.016,h,6),leaf,p,0,h/2,0,false);
-  add(new THREE.IcosahedronGeometry(.07+Math.random()*.05,0),leaf,p,0,h+.03,0);
-  p.userData.ph=Math.random()*6;plants.push(p);
-}
-gh.add(at(new THREE.Mesh(new THREE.BoxGeometry(GW,WH,GD),glass),0,y0+WH/2,0));
-gh.add(at(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(GW,WH,GD)),lineMat),0,y0+WH/2,0));
-const roofGeo=new THREE.ExtrudeGeometry(new THREE.Shape([new THREE.Vector2(-GD/2,0),new THREE.Vector2(GD/2,0),new THREE.Vector2(0,RH)]),{depth:GW,bevelEnabled:false});
-roofGeo.translate(0,0,-GW/2);roofGeo.rotateY(PI/2);
-gh.add(at(new THREE.Mesh(roofGeo,glass),0,y1,0));
-gh.add(at(new THREE.LineSegments(new THREE.EdgesGeometry(roofGeo),lineMat),0,y1,0));
-const seg=[];for(let k=1;k<4;k++){const x=-GW/2+k*GW/4;for(const z of[-GD/2,GD/2])seg.push(x,y0,z,x,y1,z,x,y1,z,x,y2,0)}
-const mull=new THREE.BufferGeometry();mull.setAttribute("position",new THREE.Float32BufferAttribute(seg,3));gh.add(new THREE.LineSegments(mull,lineMat));
-const slope=Math.atan2(RH,GD/2),slopeLen=Math.hypot(RH,GD/2);
-const vent=new THREE.Group();vent.position.set(GW/4,y2,0);vent.rotation.x=slope;gh.add(vent);
-const ventGeo=new THREE.BoxGeometry(GW/2-.12,.012,slopeLen-.04);
-vent.add(at(new THREE.Mesh(ventGeo,new THREE.MeshStandardMaterial({color:0xbfe0ff,transparent:true,opacity:.3,roughness:.05,depthWrite:false,side:THREE.DoubleSide})),0,.012,slopeLen/2));
-vent.add(at(new THREE.LineSegments(new THREE.EdgesGeometry(ventGeo),new THREE.LineBasicMaterial({color:0xff8a66})),0,.012,slopeLen/2));
-const fan=new THREE.Group();fan.position.set(-GW/2+.42,y0+WH*.55,GD/2+.03);gh.add(fan);
-add(new THREE.TorusGeometry(.17,.025,10,40),dark,fan);
-add(new THREE.CylinderGeometry(.04,.04,.05,16),steel,fan).rotation.x=PI/2;
-const blades=new THREE.Group();fan.add(blades);
-for(let i=0;i<4;i++){const p=new THREE.Group();p.rotation.z=i*PI/2;blades.add(p);add(new THREE.BoxGeometry(.06,.13,.01),white,p,0,.085,0).rotation.y=.45}
-
-// controller board wired to the greenhouse
-const brd=new THREE.Group();brd.position.set(-.38,0,-.95);world.add(brd);
-add(new RBox(.52,.04,.36,2,.015),M(0x1f5a3e,{roughness:.6}),brd,0,.03,0);
-add(new THREE.BoxGeometry(.14,.025,.14),M(0x0d1117,{roughness:.4}),brd,.05,.062,0);
-for(const z of[-.15,.15])add(new THREE.BoxGeometry(.4,.03,.03),dark,brd,0,.065,z);
-const led=add(new THREE.SphereGeometry(.02,10,8),glowMat(0x5fbf7c),brd,-.18,.065,-.05,false);
-add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V(-.62,.05,-.95),new V(-.68,.03,-.98),new V(-.7,.12,-.97),new V(-.705,.32,-.95)]),24,.012,6),dark,world);
-
-// HMI screen with a live control chart
-const C=document.createElement("canvas");C.width=640;C.height=380;const cx=C.getContext("2d");
-const chartTex=new THREE.CanvasTexture(C);chartTex.colorSpace=THREE.SRGBColorSpace;chartTex.anisotropy=4;
-const panel=new THREE.Group();panel.position.set(1.5,2.25,-1.7);panel.rotation.set(-.14,.12,0);panel.scale.setScalar(1.15);world.add(panel);
-add(new RBox(2.32,1.42,.07,3,.03),dark,panel,0,0,-.04);
-panel.add(at(new THREE.Mesh(new THREE.PlaneGeometry(2.2,1.3),new THREE.MeshBasicMaterial({map:chartTex,toneMapped:false})),0,0,.002));
-const back=new THREE.Mesh(new THREE.PlaneGeometry(4.6,3.2),new THREE.MeshBasicMaterial({map:halo,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,opacity:.6}));
-back.position.z=-.12;panel.add(back);
-add(new THREE.CylinderGeometry(.035,.035,1.45,12),steel,world,1.5,.72,-1.78);
-add(new THREE.CylinderGeometry(.18,.2,.04,24),dark,world,1.5,.02,-1.78);
-
-// temperature model: AR(1) noise, a heat disturbance now and then, and a roof vent with hysteresis
-const CL=25,UCL=27,LCL=23,NS=72,data=[];let dev=0,heat=0,k=0,roofOpen=false,rpm=1200;
-const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*PI*Math.random());
-function sample(){
-  k++;if(k%60===18)heat=.55;if(k%60===28)heat=0;
-  dev=.82*dev+heat-(roofOpen?.3:0)+gauss()*.33;
-  const t=CL+dev;if(t>26.4)roofOpen=true;if(t<24.6)roofOpen=false;
-  rpm=Math.round(900+(t-21)*95+gauss()*12);
-  data.push(t);if(data.length>NS)data.shift();
-}
-for(let i=0;i<NS;i++)sample();
-const F="Inter, 'Segoe UI', sans-serif";
-function drawChart(){
-  const g=cx,w=640,h=380,cur=data[data.length-1],out=v=>v>UCL||v<LCL;
-  const bg=g.createLinearGradient(0,0,0,h);bg.addColorStop(0,"#11294a");bg.addColorStop(1,"#0a1a30");g.fillStyle=bg;g.fillRect(0,0,w,h);
-  g.textAlign="left";g.fillStyle="#d8e8fb";g.font="600 24px "+F;g.fillText("Greenhouse temperature",28,46);
-  g.fillStyle="#8ea3bd";g.font="17px "+F;g.fillText("Individuals chart · °C",28,72);
-  g.textAlign="right";g.fillStyle=out(cur)?"#ff7a59":"#9fd0ff";g.font="700 32px "+F;g.fillText(cur.toFixed(1)+" °C",w-28,50);
-  g.fillStyle="#8ea3bd";g.font="16px "+F;g.fillText("roof "+(roofOpen?"open":"closed")+" · fan "+rpm+" rpm",w-28,74);
-  const x0=70,x1=w-28,ya=100,yb=h-34,vy=v=>yb-(Math.max(21,Math.min(30,v))-21)/9*(yb-ya),vx=i=>x0+(x1-x0)*i/(NS-1);
-  g.strokeStyle="rgba(127,176,240,.12)";g.lineWidth=1;for(let v=22;v<=30;v+=2){g.beginPath();g.moveTo(x0,vy(v));g.lineTo(x1,vy(v));g.stroke()}
-  g.font="15px "+F;g.textAlign="right";
-  g.setLineDash([10,8]);g.strokeStyle="#ff5a36";g.lineWidth=2;
-  for(const v of[UCL,LCL]){g.beginPath();g.moveTo(x0,vy(v));g.lineTo(x1,vy(v));g.stroke();g.fillStyle="#ffb19e";g.fillText(v===UCL?"UCL":"LCL",x0-10,vy(v)+5)}
-  g.setLineDash([]);g.strokeStyle="rgba(159,208,255,.45)";g.beginPath();g.moveTo(x0,vy(CL));g.lineTo(x1,vy(CL));g.stroke();g.fillStyle="#9fb6d6";g.fillText("CL",x0-10,vy(CL)+5);
-  const fill=g.createLinearGradient(0,ya,0,yb);fill.addColorStop(0,"rgba(127,176,240,.28)");fill.addColorStop(1,"rgba(127,176,240,0)");
-  g.beginPath();data.forEach((v,i)=>i?g.lineTo(vx(i),vy(v)):g.moveTo(vx(i),vy(v)));g.lineTo(x1,yb);g.lineTo(x0,yb);g.closePath();g.fillStyle=fill;g.fill();
-  g.beginPath();data.forEach((v,i)=>i?g.lineTo(vx(i),vy(v)):g.moveTo(vx(i),vy(v)));g.strokeStyle="#9fd0ff";g.lineWidth=3;g.lineJoin="round";g.stroke();
-  g.strokeStyle="#ff5a36";g.lineWidth=2.5;data.forEach((v,i)=>{if(out(v)){g.beginPath();g.arc(vx(i),vy(v),7,0,2*PI);g.stroke()}});
-  g.fillStyle="#ffffff";g.beginPath();g.arc(vx(NS-1),vy(cur),5,0,2*PI);g.fill();
-  chartTex.needsUpdate=true;
-}
-drawChart();
-
-// data particles flowing from the cell to the screen
-const curves=[[new V(-1.75,1.3,-1.2),new V(-.4,3,-1.7),new V(.45,2,-1.6)],[new V(PX,BT+.2,CZ+BW/2+.07),new V(.7,2.7,.2),new V(1.05,1.5,-1.66)],[new V(-.38,.1,-.95),new V(-.1,1.8,-1.5),new V(.45,1.7,-1.6)]].map(p=>new THREE.QuadraticBezierCurve3(...p));
-const PN=66,pPos=new Float32Array(PN*3),pCol=new Float32Array(PN*3),pts=new THREE.BufferGeometry(),seed=[...Array(PN)].map(()=>Math.random());
-pts.setAttribute("position",new THREE.BufferAttribute(pPos,3));pts.setAttribute("color",new THREE.BufferAttribute(pCol,3));
-const dot=tex(64,64,(g)=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,"rgba(255,255,255,1)");r.addColorStop(.35,"rgba(170,210,255,.8)");r.addColorStop(1,"rgba(170,210,255,0)");g.fillStyle=r;g.fillRect(0,0,64,64)});
-const points=new THREE.Points(pts,new THREE.PointsMaterial({size:.1,map:dot,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));
-points.frustumCulled=false;world.add(points);
-const base=new THREE.Color(0x9fd0ff),hot=new THREE.Color(0xff7a59);
-
-// camera: slow orbit, follows the pointer a little
-const target=new V(.05,.62,.1);let mx=0,my=0,sx=0,sy=0,dist=11;
-addEventListener("pointermove",e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1},{passive:true});
-function resize(){
-  const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
-  renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
-  dist=Math.max(10.9,4.35/(Math.tan(PI/12)*camera.aspect));
-}
-
-// loop
-let g=0,last=performance.now(),acc=0,run=false,shown=false,inView=true,paused=false,lastParts=-1;
-function frame(now){
-  const dt=Math.min(.05,(now-last)/1000);last=now;g+=dt;
-  acc+=dt;let redraw=false;while(acc>=.25){acc-=.25;sample();redraw=true}if(redraw)drawChart();
-  ik(tip(g,tmp));
-  const atPick=boxes(g),u=g-Math.floor(g/T)*T;
-  beltTex.offset.x=-(g*VB)/.25;
-  eye.material.color.setHex(atPick?0xff5a36:0x5fbf7c);beam.material.opacity=atPick?.9:.35;
-  vac.material.color.setHex(u>=TG&&u<TR?0xff5a36:0x334155);
-  blades.rotation.z-=dt*rpm/60*2*PI*.25;
-  const want=roofOpen?slope-.62:slope;vent.rotation.x+=(want-vent.rotation.x)*Math.min(1,dt*2.5);
-  for(const p of plants)p.rotation.z=Math.sin(g*1.3+p.userData.ph)*.06;
-  led.material.color.setHex(Math.sin(g*6)>0?0x5fbf7c:0x173b26);
-  for(let i=0;i<PN;i++){
-    const s=(seed[i]+g*.18)%1,c=curves[i%3].getPoint(s,tmp),f=Math.sin(PI*s);
-    pPos[i*3]=c.x;pPos[i*3+1]=c.y;pPos[i*3+2]=c.z;
-    const col=(i%3===0&&data[data.length-1]>UCL)?hot:base;pCol[i*3]=col.r*f;pCol[i*3+1]=col.g*f;pCol[i*3+2]=col.b*f;
-  }
-  pts.attributes.position.needsUpdate=true;pts.attributes.color.needsUpdate=true;
-  sx+=(mx-sx)*.04;sy+=(my-sy)*.04;
-  const az=calm?.32:.32+.13*Math.sin(g*.09)+sx*.22,el=calm?.42:.42+sy*.06+Math.min(scrollY/innerHeight,1)*.12;
-  camera.position.set(target.x+dist*Math.cos(el)*Math.sin(az),target.y+dist*Math.sin(el),target.z+dist*Math.cos(el)*Math.cos(az));camera.lookAt(target);
-  renderer.render(scene,camera);
-  const parts=Math.max(0,Math.floor((g-TR)/T)+1);if(parts!==lastParts){lastParts=parts;hudParts.textContent="parts placed "+parts}
-  if(!shown){shown=true;art.classList.add("has3d")}
-}
-const setRun=v=>{if(v===run)return;run=v;if(v){last=performance.now();renderer.setAnimationLoop(frame)}else renderer.setAnimationLoop(null)};
-const update=()=>setRun(inView&&!document.hidden&&!paused);
-new IntersectionObserver(([e])=>{inView=e.isIntersecting;update()}).observe(stage);
-document.addEventListener("visibilitychange",update);
-pauseBtn.addEventListener("click",()=>{paused=!paused;pauseBtn.setAttribute("aria-pressed",paused);pauseBtn.lastChild.textContent=paused?"Play":"Pause";pauseBtn.firstChild.className=paused?"play":"bars";update()});
-new ResizeObserver(resize).observe(stage);resize();setRun(true);
-}
-</script>
+<script type="module" src="site.js"></script>
 </body>
 </html>

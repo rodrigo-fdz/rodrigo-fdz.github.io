@@ -1,0 +1,74 @@
+﻿/* Portada interactiva (robot de puntos). El .hero lo define index.html. */
+
+.hero-stage{position:absolute;inset:0;z-index:0}
+.hero-stage canvas{display:block;width:100%;height:100%}
+
+/* Cargador */
+.hero-loader{position:absolute;inset:0;z-index:2;display:grid;place-items:center;pointer-events:none;transition:opacity .5s ease .15s}
+.hero-loader>*{grid-area:1/1}
+.hero[data-phase="ready"] .hero-loader{opacity:0}
+.hero[data-failed] .hero-loader{opacity:1}
+.hero-ring{width:220px;height:220px;display:block;overflow:visible}
+.hero-ring circle{fill:#16181B;opacity:.18;r:1.6px;transition:opacity .25s,r .25s}
+.hero-ring circle[data-on]{opacity:1;r:2.2px}
+.hero-count{font:400 34px/1 Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#16181B}
+.hero-label{align-self:center;margin-top:62px;font:400 11px/1 Archivo,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.12em;color:#55595F}
+
+/* Textos */
+.hero-name,.hero-tag,.hero-hint{position:absolute;z-index:3;margin:0}
+/* nombre y frase entran al pintar, sin esperar al 3D; solo la pista espera al robot */
+.hero-name,.hero-tag{animation:hero-in .9s cubic-bezier(.22,1,.36,1) both}
+@keyframes hero-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.hero-hint{opacity:0;transform:translateY(10px)}
+.hero[data-phase="ready"] .hero-hint{opacity:1;transform:none;transition:opacity .9s cubic-bezier(.22,1,.36,1),transform .9s cubic-bezier(.22,1,.36,1)}
+.hero-name{left:clamp(20px,4vw,64px);top:50%;margin-top:-1.2em;max-width:14ch;
+  font:800 clamp(22px,2.2vw,34px)/1.1 Archivo,system-ui,sans-serif;font-stretch:125%;color:#16181B}
+.hero-tag{right:clamp(20px,4vw,64px);top:50%;margin-top:-1.4em;max-width:22ch;text-align:right;
+  font:400 clamp(17px,1.5vw,22px)/1.3 Archivo,system-ui,sans-serif;color:#55595F;text-wrap:balance}
+.hero-tag{animation-delay:.12s}
+.hero-hint{left:0;right:0;bottom:16px;text-align:center;
+  font:400 13px/1 Archivo,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.12em;color:#55595F}
+.hero[data-phase="ready"] .hero-hint{opacity:1;transition-delay:.5s}
+
+/* Grano de pelÃ­cula muy suave */
+.hero::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;opacity:.05;mix-blend-mode:multiply;
+  -webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* Diana naranja: la posiciÃ³n la pone hero.js */
+.hero-reticle{position:absolute;left:0;top:0;z-index:3;width:18px;height:18px;margin:-9px 0 0 -9px;box-sizing:border-box;
+  border:2px solid #FF4F1F;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .5s ease}
+.hero-reticle::before,.hero-reticle::after{content:"";position:absolute;left:50%;top:50%;background:#FF4F1F;transform:translate(-50%,-50%)}
+.hero-reticle::before{width:8px;height:1.5px}
+.hero-reticle::after{width:1.5px;height:8px}
+.hero[data-phase="ready"] .hero-reticle{opacity:1;transition-delay:1.2s}
+.hero[data-paused] .hero-reticle,.hero[data-failed] .hero-reticle{opacity:0;transition-delay:0s}
+
+/* Con ratÃ³n: se oculta el cursor dentro de la portada (la diana lo sustituye) */
+@media (hover:hover) and (pointer:fine){
+  .hero[data-phase="ready"]:not([data-paused]):not([data-failed]){cursor:none}
+}
+
+/* MÃ³vil */
+@media (max-width:700px){
+  /* el nombre hace de placa y la frase va debajo, alineada a la izquierda */
+  .hero-name,.hero-tag{left:20px;right:auto;top:84px;margin-top:0;text-align:left}
+  .hero-name{font-size:clamp(26px,7.5vw,32px);max-width:none}
+  .hero-tag{top:156px;font-size:15px;max-width:24ch;line-height:1.3}
+  .hero-hint{bottom:40px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .hero-loader,.hero-ring circle,.hero-reticle,
+  .hero[data-phase="ready"] .hero-hint{transition:none!important}
+  .hero-name,.hero-tag{animation:none}
+  .hero-name,.hero-tag,.hero-hint{transform:none}
+}
+
+/* Sin JS, o si falla: textos visibles y cargador fuera */
+.hero[data-phase="ready"][data-failed] .hero-loader{opacity:1}
+@media (scripting:none){
+  .hero-loader{display:none}
+  .hero-name,.hero-tag,.hero-hint{opacity:1;transform:none}
+  .hero-hint{opacity:1}
+}

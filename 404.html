@@ -5,35 +5,39 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Page not found · Rodrigo Fernández Coleto</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0b1420">
+<meta name="theme-color" content="#E8E6E1">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0b1420;--ink:#e9eef4;--soft:#a9b4c2;--line:#22324a;--blue:#7fb0f0;--acc:#ff5a36;--dot:#2a3a52}
+:root{color-scheme:light;--bg:#E8E6E1;--ink:#16181B;--soft:#55595F;--line:#C9C6BF;--acc:#FF4F1F}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Segoe UI",Arial,sans-serif}
-nav{border-bottom:1px solid var(--line);padding:14px max(5vw,16px)}
-nav a{font-family:Poppins,sans-serif;font-weight:600;color:var(--ink);text-decoration:none}
-main{flex:1;display:grid;place-items:center;padding:48px max(5vw,16px);background-image:radial-gradient(var(--dot) 1.1px,transparent 1.4px);background-size:14px 14px}
-.box{max-width:560px;background:var(--bg);padding:8px}
-.code{font-family:Poppins,sans-serif;font-weight:700;font-size:clamp(72px,14vw,120px);line-height:1;color:var(--acc);margin:0}
-h1{font-family:Poppins,sans-serif;font-size:clamp(26px,4vw,36px);line-height:1.15;margin:12px 0}
-p{color:var(--soft);margin:0 0 24px}
+html{background:var(--bg);scrollbar-color:var(--soft) var(--bg)}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:400 17px/1.6 Archivo,"Segoe UI",Arial,sans-serif}
+::selection{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+nav{border-bottom:1px solid var(--line);padding:0 max(4vw,16px);height:64px;display:flex;align-items:center}
+nav a{font-stretch:125%;font-weight:800;font-size:15px;letter-spacing:-.01em;color:var(--ink);text-decoration:none}
+main{flex:1;display:flex;align-items:center;padding:48px max(4vw,16px)}
+.box{max-width:640px}
+.code{font-stretch:125%;font-weight:800;font-size:clamp(88px,18vw,200px);line-height:.95;letter-spacing:-.01em;margin:0;font-variant-numeric:tabular-nums}
+h1{font-stretch:125%;font-weight:800;font-size:clamp(26px,4vw,40px);line-height:1.1;letter-spacing:-.01em;margin:16px 0 12px}
+p{color:var(--soft);margin:0 0 24px;max-width:60ch}
 .cta{display:flex;flex-wrap:wrap;gap:12px}
-.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;font-weight:600;text-decoration:none;border:1.5px solid var(--ink);color:var(--ink)}
-.btn.main{background:var(--ink);color:var(--bg)}
-.btn:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:6px;font-weight:700;font-size:15px;text-decoration:none;border:1.5px solid var(--ink);color:var(--ink)}
+.btn:hover{background:var(--ink);color:var(--bg)}
+.btn.main{background:var(--acc);border-color:var(--acc);color:var(--ink)}
+.btn.main:hover{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 </style>
 </head>
 <body>
 <nav><a href="/">Rodrigo Fernández Coleto</a></nav>
 <main>
   <div class="box">
-    <p class="code">404</p>
+    <p class="code" style="color:var(--ink)">404</p>
     <h1>This part never reached the end of the line.</h1>
     <p>The page you asked for does not exist. The address may be mistyped, or the page may have moved.</p>
     <div class="cta"><a class="btn main" href="/">Back to the portfolio</a><a class="btn" href="/Rodrigo_Fernandez_Coleto_CV.pdf">Open my CV (PDF)</a></div>
