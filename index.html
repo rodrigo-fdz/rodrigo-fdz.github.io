@@ -34,6 +34,7 @@
 document.documentElement.classList.add("js");
 try{var c=document.createElement("canvas");if(!(c.getContext("webgl2")||c.getContext("webgl")))throw 0}catch(e){document.documentElement.classList.add("no3d")}
 if(matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("rm");
+if(matchMedia("(max-width: 999px)").matches||matchMedia("(pointer: coarse)").matches)document.documentElement.classList.add("compact");
 </script>
 <style>
 :root{--bg:#E8E6E1;--ink:#16181B;--soft:#55595F;--line:#C9C6BF;--acc:#FF4F1F;--gut:clamp(16px,4vw,56px);--bar:64px;--ease:cubic-bezier(.16,1,.3,1)}
@@ -111,8 +112,8 @@ svg{fill:currentColor}
 .clip figcaption{font-size:13px;line-height:1.45;color:var(--soft);margin-top:8px;max-width:calc(min(62svh,560px)*.5624)}
 
 /* entrada de cada tramo de texto */
-html.js:not(.no3d):not(.rm) .launch:not(.nomodel) .beat{opacity:0;transform:translateY(16px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
-html.js:not(.no3d):not(.rm) .launch:not(.nomodel) .beat.on{opacity:1;transform:none}
+html.js:not(.no3d):not(.rm):not(.compact) .launch:not(.nomodel) .beat{opacity:0;transform:translateY(16px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+html.js:not(.no3d):not(.rm):not(.compact) .launch:not(.nomodel) .beat.on{opacity:1;transform:none}
 
 /* filas compactas */
 .more>.head{padding-bottom:clamp(8px,2vw,24px);border-top:1px solid var(--line)}
@@ -174,15 +175,15 @@ footer{border-top:1px solid var(--line);padding-top:clamp(64px,10vw,140px)}
 .langs a{color:var(--ink)}
 
 /* sin 3D o con movimiento reducido: secciones de altura normal y todo el texto visible */
-html.no3d .launch,html.rm .launch,.launch.nomodel{height:auto}
-html.no3d .pin,html.rm .pin,.launch.nomodel .pin{position:relative;height:auto;padding-block:clamp(40px,6vw,80px) clamp(40px,6vw,80px)}
+html.no3d .launch,html.rm .launch,html.compact .launch,.launch.nomodel{height:auto}
+html.no3d .pin,html.rm .pin,html.compact .pin,.launch.nomodel .pin{position:relative;height:auto;padding-block:clamp(40px,6vw,80px) clamp(40px,6vw,80px)}
 html.no3d .launch .copy,.launch.nomodel .copy{grid-column:1/-1;max-width:70ch;font-size:17px}
 html.no3d .stage,.launch.nomodel .stage,.row.nomodel .stage{display:none}
 html.no3d .launch .fig,html.no3d .launch .clip,.launch.nomodel .fig,.launch.nomodel .clip{grid-column:1/-1;grid-row:auto;justify-self:start;margin:24px 0 0;padding:0}
 html.no3d .pin,.launch.nomodel .pin{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
-html.rm:not(.no3d) .pin{padding-top:clamp(40px,6vw,80px)}
-html.rm:not(.no3d) .launch .stage{min-height:min(70svh,640px)}
-html.rm:not(.no3d) .launch .copy{font-size:17px}
+html.rm:not(.no3d) .pin,html.compact:not(.no3d) .pin{padding-top:clamp(40px,6vw,80px)}
+html.rm:not(.no3d) .launch .stage,html.compact:not(.no3d) .launch .stage{min-height:min(70svh,640px)}
+html.rm:not(.no3d) .launch .copy,html.compact:not(.no3d) .launch .copy{font-size:17px}
 html.no3d .row,.row.nomodel{grid-template-columns:minmax(0,1fr)}
 
 /* móvil y tableta: escenario arriba, texto debajo */
@@ -210,14 +211,20 @@ html.no3d .row,.row.nomodel{grid-template-columns:minmax(0,1fr)}
   .launch .clip{grid-column:1;grid-row:1;align-self:end;margin-right:var(--gut);margin-bottom:8px}
   .clip video{height:min(30svh,260px)}
   .clip figcaption{display:none}
+  /* compact: escenario ajustado al modelo (~75vw) y vídeo real en el flujo, tras «The hard part» */
+  html.compact:not(.no3d) .pin{padding-top:24px;grid-template-rows:min(max(75vw,260px),60svh)}
+  html.compact:not(.no3d) .launch:not(.nomodel) .clip{grid-row:auto;order:7;align-self:start;margin:8px var(--gut) 0}
+  html.compact:not(.no3d) .launch:not(.nomodel) .clip video{width:100%;height:auto}
+  html.compact:not(.no3d) .launch:not(.nomodel) .clip figcaption{display:block;max-width:none}
+  html.compact .row .stage,html.compact .row:nth-of-type(even) .stage{aspect-ratio:4/3;max-width:none}
   .status{font-size:13.5px}
   .tech li{font-size:12.5px;padding:5px 7px}
   html.no3d .launch .copy,html.no3d .launch .fig,html.no3d .launch .clip{grid-row:auto}
   html.no3d .launch{height:auto}
-  html.rm .launch{height:auto}
-  html.rm:not(.no3d) .pin{grid-template-rows:min(60svh,420px)}
-  html.rm:not(.no3d) .launch .copy{padding-top:24px;font-size:16px}
-  html.rm:not(.no3d) .launch .stage{min-height:0}
+  html.rm .launch,html.compact .launch{height:auto}
+  html.rm:not(.no3d):not(.compact) .pin{grid-template-rows:min(60svh,420px)}
+  html.rm:not(.no3d) .launch .copy,html.compact:not(.no3d) .launch .copy{padding-top:24px;font-size:16px}
+  html.rm:not(.no3d) .launch .stage,html.compact:not(.no3d) .launch .stage{min-height:0}
 }
 
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}.bar{transition:none}}

@@ -10,6 +10,11 @@ const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t *
 const easeOutExpo = (t) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
 const reduced = root.classList.contains("rm");
 const no3d = () => root.classList.contains("no3d");
+// «compact» = móvil o tableta: modelos montados, sin despiece por scroll y con el motor más ligero.
+// La clase la pone el script de la cabecera de index.html; aquí solo se reevalúa al redimensionar.
+const compactQuery = () => matchMedia("(max-width: 999px)").matches || matchMedia("(pointer: coarse)").matches;
+const compact = () => root.classList.contains("compact");
+addEventListener("resize", () => root.classList.toggle("compact", compactQuery()));
 
 // El correo y el teléfono se montan aquí para que los bots que buscan direcciones no los vean en el HTML
 $$("[data-u]").forEach((a) => {
@@ -64,7 +69,7 @@ const launches = $$(".launch").map((el) => ({
   el, pin: $(".pin", el), stage: $(".stage", el), key: el.dataset.model,
   beats: $$("[data-at]", el), clip: $(".clip", el), p: 0, clipOn: false, inView: false,
 }));
-const scrubOn = () => !reduced && !no3d();
+const scrubOn = () => !reduced && !no3d() && !compact();
 
 for (const s of launches) {
   if (!s.clip) continue;
@@ -114,7 +119,7 @@ function frame(now) {
 
 /* ---------- Motor 3D ---------- */
 const STATES = 9;      // estados de montaje muestreados para el encuadre
-const SM = innerWidth < 760 ? 1024 : 2048;
+const SM = compact() ? 512 : 2048;   // mapa de sombras
 
 function fail(e) {
   console.warn("3D no disponible, se muestra solo el texto.", e);
@@ -138,13 +143,14 @@ async function boot3d() {
 
 function createEngine(THREE, RoomEnvironment, BUILDERS, loadCncAssets) {
   const canvas = $("#gl");
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+  const light = compact();   // en móvil: sin antialias, píxeles a 1,5 como mucho y sombra sencilla
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !light, alpha: true, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, light ? 1.5 : 1.75));
   renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.VSMShadowMap;   // sombra de contacto suave
+  renderer.shadowMap.type = light ? THREE.PCFShadowMap : THREE.VSMShadowMap;   // VSM: sombra de contacto suave (pesa)
   const pm = new THREE.PMREMGenerator(renderer);
   const env = pm.fromScene(new RoomEnvironment(), 0.04).texture;
   pm.dispose();
@@ -259,14 +265,17 @@ function createEngine(THREE, RoomEnvironment, BUILDERS, loadCncAssets) {
     const m = it.m;
     it.states = [];
     for (let s = 0; s < STATES; s++) {
+      // en móvil el modelo siempre está montado: se calcula solo el último estado y se repite
+      if (compact() && s < STATES - 1) continue;
       m.setAssembly(s / (STATES - 1));
       m.update(0);
       const pts = [];
       collect(m, pts);
       if (s === STATES - 1) for (let t = 1.5; t <= 15; t += 1.5) { m.update(t); collect(m, pts); }
       const arr = Float32Array.from(pts);
-      it.states.push(it.kind === "main" ? support(arr) : ring(arr));
+      it.states[s] = (it.kind === "main" ? support(arr) : ring(arr));
     }
+    if (compact()) for (let s = 0; s < STATES - 1; s++) it.states[s] = it.states[STATES - 1];
     m.setAssembly(0);
     m.update(0);
     it.buf = new Float32Array(it.states[0].length);
@@ -366,14 +375,41 @@ function createEngine(THREE, RoomEnvironment, BUILDERS, loadCncAssets) {
     e.target._it.trig = true;
     wake();
   }), { threshold: 0.4 });
+  // En móvil se libera lo que queda a más de 4 pantallas; si se vuelve, se reconstruye al acercarse
+  function release(it) {
+    it.scene.traverse((o) => {
+      o.geometry?.dispose();
+      for (const mt of [].concat(o.material || [])) {
+        for (const v of Object.values(mt)) if (v && v.isTexture) v.dispose();
+        mt.dispose();
+      }
+      o.shadow?.dispose?.();
+      if (o.isInstancedMesh) o.dispose();
+    });
+    it.built = false;
+    it.m = it.scene = it.cam = it.states = null;
+    it.runStart = null;
+    buildIO.observe(it.el);
+  }
+  const farIO = new IntersectionObserver((es) => es.forEach((e) => {
+    const it = e.target._it;
+    if (!e.isIntersecting && it.built && compact()) release(it);
+  }), { rootMargin: "400% 0px" });
   for (const it of items) {
     it.el._it = it;
+    farIO.observe(it.el);
     buildIO.observe(it.el);
     if (it.kind === "row") rowIO.observe(it.el);
   }
 
   /* --- pintado: un solo renderer y un viewport/scissor por escenario visible --- */
+  let lastDraw = -1e9, lastDrawY = -1;
   function render(now, dt) {
+    // en móvil: ~30 fps, salvo mientras se hace scroll (el modelo tiene que seguir a su escenario)
+    const still = reduced || compact();
+    if (compact() && now - lastDraw < 30 && scrollY === lastDrawY) return true;
+    lastDraw = now;
+    lastDrawY = scrollY;
     renderer.setScissorTest(false);
     renderer.clear();
     renderer.setScissorTest(true);
@@ -385,21 +421,22 @@ function createEngine(THREE, RoomEnvironment, BUILDERS, loadCncAssets) {
       any = true;
       let a, az, zoom = 1, margin;
       if (it.kind === "main") {
-        const p = reduced ? 0.5 : it.sec.p;
-        a = reduced ? 1 : smooth(0.05, 0.5, p);
+        const p = still ? 0.5 : it.sec.p;
+        a = still ? 1 : smooth(0.05, 0.5, p);
         az = it.az0 + (-35 + 45 * p) * DEG - it.drag;
         zoom = 1 - 0.07 * p;
         margin = 0.84;
         // el vídeo real se pone a la derecha del escenario: el modelo se encuadra en el hueco que queda
         if (it.sec.clip) {
           let target = 0;
-          if (it.sec.clipOn || reduced) target = clamp(r.right - it.sec.clip.getBoundingClientRect().left + 24, 0, r.width * 0.6);
+          // en pantalla estrecha el vídeo va bajo el escenario (en el flujo): el modelo ocupa todo el ancho
+          if (innerWidth > 999 && (it.sec.clipOn || still)) target = clamp(r.right - it.sec.clip.getBoundingClientRect().left + 24, 0, r.width * 0.6);
           if (Math.abs(target - it.cut) > 0.5) { it.cut += (target - it.cut) * (1 - Math.exp(-dt * 6)); more = true; }
           else it.cut = target;
         }
       } else {
         if (it.trig && it.t0 === null) it.t0 = now;
-        a = reduced ? 1 : it.t0 === null ? 0 : easeOutExpo((now - it.t0) / 1600);
+        a = still ? 1 : it.t0 === null ? 0 : easeOutExpo((now - it.t0) / 1600);
         if (a < 1 && it.t0 !== null) more = true;
         if (!paused && a >= 0.98) it.spin += 0.15 * dt;
         az = it.az0 + it.spin - it.drag;
