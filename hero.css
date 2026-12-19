@@ -1,4 +1,4 @@
-﻿/* Portada interactiva (robot de puntos). El .hero lo define index.html. */
+/* Portada interactiva (robot de puntos). El .hero lo define index.html. */
 
 .hero-stage{position:absolute;inset:0;z-index:0}
 .hero-stage canvas{display:block;width:100%;height:100%}
@@ -30,12 +30,12 @@
   font:400 13px/1 Archivo,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.12em;color:#55595F}
 .hero[data-phase="ready"] .hero-hint{opacity:1;transition-delay:.5s}
 
-/* Grano de pelÃ­cula muy suave */
+/* Grano de película muy suave */
 .hero::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;opacity:.05;mix-blend-mode:multiply;
   -webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent);
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 
-/* Diana naranja: la posiciÃ³n la pone hero.js */
+/* Diana naranja: la posición la pone hero.js */
 .hero-reticle{position:absolute;left:0;top:0;z-index:3;width:18px;height:18px;margin:-9px 0 0 -9px;box-sizing:border-box;
   border:2px solid #FF4F1F;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .5s ease}
 .hero-reticle::before,.hero-reticle::after{content:"";position:absolute;left:50%;top:50%;background:#FF4F1F;transform:translate(-50%,-50%)}
@@ -44,12 +44,12 @@
 .hero[data-phase="ready"] .hero-reticle{opacity:1;transition-delay:1.2s}
 .hero[data-paused] .hero-reticle,.hero[data-failed] .hero-reticle{opacity:0;transition-delay:0s}
 
-/* Con ratÃ³n: se oculta el cursor dentro de la portada (la diana lo sustituye) */
+/* Con ratón: se oculta el cursor dentro de la portada (la diana lo sustituye) */
 @media (hover:hover) and (pointer:fine){
   .hero[data-phase="ready"]:not([data-paused]):not([data-failed]){cursor:none}
 }
 
-/* MÃ³vil */
+/* Móvil */
 @media (max-width:700px){
   /* el nombre hace de placa y la frase va debajo, alineada a la izquierda */
   .hero-name,.hero-tag{left:20px;right:auto;top:84px;margin-top:0;text-align:left}

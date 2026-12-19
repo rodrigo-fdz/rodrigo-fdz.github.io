@@ -250,11 +250,12 @@ export async function mountHero(hero) {
   const labelEl = hero.querySelector(".hero-label");
   const hintEl = hero.querySelector(".hero-hint");
 
-  const reduced = T.rm !== undefined ? !!T.rm : matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reducedPref = T.rm !== undefined ? !!T.rm : matchMedia("(prefers-reduced-motion: reduce)").matches;
   const isTouch = T.touch !== undefined ? !!T.touch : matchMedia("(hover: none), (pointer: coarse)").matches;
   const small = isTouch || matchMedia("(max-width: 700px)").matches;
   const N_POINTS = small ? 24500 : 40000;
-  if (isTouch && hintEl) hintEl.textContent = "Scroll to explore";
+  const hintNormal = isTouch ? "Scroll to explore" : (hintEl ? hintEl.textContent : "");
+  if (isTouch && hintEl) hintEl.textContent = hintNormal;
 
   // Anillo de 96 puntos
   const NS = "http://www.w3.org/2000/svg";
@@ -323,7 +324,7 @@ export async function mountHero(hero) {
   const u = {
     uLink: { value: linkM },
     uTime: { value: 0 }, uAssemble: { value: 0 }, uShine: { value: -10 }, uFlashX: { value: 0 }, uFlashOn: { value: 0 },
-    uBreath: { value: reduced ? 0 : 1 }, uSizeK: { value: 1 }, uFade: { value: 0 }, uRingR: { value: 0.3 },
+    uBreath: { value: 1 }, uSizeK: { value: 1 }, uFade: { value: 0 }, uRingR: { value: 0.3 },
     uCenter: { value: new V3() }, uRight: { value: new V3(1, 0, 0) }, uUp: { value: new V3(0, 1, 0) }, uToCam: { value: new V3(0, 0, 1) },
     uKey: { value: new V3(-0.5, 0.6, 0.7).normalize() }, uTargetV: { value: new V3(1000, 1000, -1) },
   };
@@ -354,7 +355,6 @@ export async function mountHero(hero) {
   const reticle = document.createElement("div");
   reticle.className = "hero-reticle";
   reticle.setAttribute("aria-hidden", "true");
-  if (reduced) reticle.style.display = "none"; // sin seguimiento no hay diana
   hero.appendChild(reticle);
 
   /* ---- estado ---- */
@@ -362,7 +362,9 @@ export async function mountHero(hero) {
   const FRAC = T.t !== undefined;          // tiempo congelado (pruebas)
   const snap = FRAC || T.tx !== undefined;
   let W = 1, Hh = 1, Hv = 2.5, dist = 5, barShift = 0, portrait = false;
-  let simT = 0, paused = false, visible = true, last = 0, dirty = true, spS = T.sp !== undefined ? +T.sp : 0;
+  // estado de pausa inicial: lo deja site.js en data-motion; si no existe, manda el sistema
+  const motionAttr = document.documentElement.dataset.motion;
+  let simT = 0, paused = motionAttr ? motionAttr === "paused" : reducedPref, visible = true, last = 0, dirty = true, spS = T.sp !== undefined ? +T.sp : 0;
   let ptr = { in: false, x: 0, y: 0, touch: false, t: -1e9 };
   const tipNow = new V3(0.6, 1.0, 0.7), tipObj = new V3(0.6, 1.0, 0.7), raw = new V3();
   const qs = [0, 0, 0, 0];
@@ -500,11 +502,13 @@ export async function mountHero(hero) {
   hero.addEventListener("pointerleave", (e) => { if (e.pointerType !== "touch") ptr.in = false; }, { passive: true });
   if (T.tx !== undefined) { ptr.in = true; ptr.touch = false; }
 
-  document.addEventListener("motionchange", (e) => {
-    paused = !!(e.detail && e.detail.paused);
+  // en pausa la pista no promete movimiento
+  function applyPause() {
     if (paused) hero.setAttribute("data-paused", ""); else { hero.removeAttribute("data-paused"); last = 0; }
+    if (hintEl) hintEl.textContent = paused ? (isTouch ? "Tap \u25B6 to move the robot" : "Press Play motion to move the robot") : hintNormal;
     dirty = true; loop();
-  });
+  }
+  document.addEventListener("motionchange", (e) => { paused = !!(e.detail && e.detail.paused); applyPause(); });
 
   /* ---- bucle ---- */
   let raf = 0;
@@ -535,6 +539,7 @@ export async function mountHero(hero) {
   }
 
   function update(dt, nowMs) {
+    const calm = reducedPref && paused;      // modo calmado: pose fija de perfil
     if (!paused && !FRAC) simT += dt;
     const t = FRAC ? +T.t : simT;
 
@@ -544,33 +549,34 @@ export async function mountHero(hero) {
       const sp = clamp(-r.top / Math.max(1, r.height));
       spS = snap ? sp : lerp(spS, sp, 1 - Math.exp(-dt * 6));
     }
-    if (reduced) spS = T.sp !== undefined ? +T.sp : 0;
+    if (calm) spS = T.sp !== undefined ? +T.sp : 0;
     placeCamera();
 
     // cronología
-    const asm = T.a !== undefined ? +T.a : (reduced ? 1 : Math.min(1, t / 2.6));
+    const asm = T.a !== undefined ? +T.a : (reducedPref ? 1 : Math.min(1, t / 2.6));
     u.uAssemble.value = asm;
-    u.uFade.value = (reduced || T.a !== undefined) ? 1 : smooth(0, 0.25, t);
-    u.uTime.value = reduced ? 0 : t;
-    du.uTime.value = reduced ? 0 : t;
-    if (reduced) u.uShine.value = 20;
+    u.uFade.value = (reducedPref || T.a !== undefined) ? 1 : smooth(0, 0.25, t);
+    u.uTime.value = calm ? 0 : t;
+    du.uTime.value = calm ? 0 : t;
+    u.uBreath.value = calm ? 0 : 1;
+    if (reducedPref) u.uShine.value = 20;
     else if (t < 2.3) u.uShine.value = -20;
     else if (t > 4.5) u.uShine.value = 20;
     else u.uShine.value = -2.8 + ((t - 2.3) / 2.2) * 5.8;
-    if (!reduced && t >= 4.6) {
+    if (!calm && t >= 4.6) {
       const ph = (t - 4.6) % 4.2;
       if (ph < 0.9) { u.uFlashOn.value = Math.sin((ph / 0.9) * PI); u.uFlashX.value = -2.4 + (ph / 0.9) * 4.8; }
       else u.uFlashOn.value = 0;
     } else u.uFlashOn.value = 0;
-    if (!readySet && (asm > 0.55 || reduced)) { readySet = true; hero.dataset.phase = "ready"; }
+    if (!readySet && (asm > 0.55 || reducedPref)) { readySet = true; hero.dataset.phase = "ready"; }
 
     // objetivo
     const sNow = performance.now();
     if (T.tx !== undefined) { ptr.x = +T.tx * W; ptr.y = +T.ty * Hh; }
-    const usingPtr = !reduced && (ptr.in || (ptr.touch && sNow - ptr.t < 1500));
-    if (reduced) {
+    const usingPtr = !calm && (ptr.in || (ptr.touch && sNow - ptr.t < 1500));
+    if (calm) {
       tipNow.set(nH.x * 0.2 + rightH.x * 0.95, 1.1, nH.z * 0.2 + rightH.z * 0.95);
-      raw.copy(tipNow);
+      raw.copy(tipNow); tipObj.copy(tipNow); firstPose = false;
     } else {
       if (usingPtr) pointerToPlane(ptr.x, ptr.y, raw);
       else { routine(t, raw); raw.lerp(floorP, smooth(0, 0.85, spS)); }
@@ -586,7 +592,7 @@ export async function mountHero(hero) {
     linkM[5].identity(); linkM[6].identity();
 
     // diana y lupa
-    if (reduced) {
+    if (calm) {
       u.uTargetV.value.set(1000, 1000, -1);
     } else {
       tmp.copy(tipObj).applyMatrix4(camera.matrixWorldInverse);
@@ -596,6 +602,7 @@ export async function mountHero(hero) {
     }
   }
 
+  applyPause();
   loop();
   // si la pestaña arranca oculta o fuera de vista, el primer fotograma llega al volver
 }

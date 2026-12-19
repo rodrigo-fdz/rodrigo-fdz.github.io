@@ -48,6 +48,7 @@ function applyMotion() {
   motionBtn.classList.toggle("is-paused", paused);
   motionBtn.setAttribute("aria-label", label);
   $("span", motionBtn).textContent = label;
+  document.documentElement.dataset.motion = paused ? "paused" : "playing";
   document.dispatchEvent(new CustomEvent("motionchange", { detail: { paused } }));
   wake();
 }
